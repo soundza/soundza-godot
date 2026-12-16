@@ -1,8 +1,9 @@
 # soundza for Godot
 
-Search, listen to and add free sound effects and music from
-[soundza](https://soundza.com) without leaving the Godot editor. You can start
-without an account.
+Search, listen to and add free sound effects, music and ambience from
+[soundza](https://soundza.com) without leaving the Godot editor. There are
+20,000+ non-AI sounds, and every result says whether it's AI or not. You can
+start without an account.
 
 It works with Godot 4.3 and later.
 
@@ -27,13 +28,11 @@ the **Sounds** tab at the top of the editor next to 2D, 3D and Script.
 ## Do you need an account?
 
 You can try the plugin without an account. Search and listen as much as you
-like, add 3 sounds, and make one AI sound effect (with up to 3 takes) or one
-music loop. When you add a 4th sound, the plugin asks you to sign up.
+like, and add 3 sounds. When you add a 4th sound, the plugin asks you to sign
+up.
 
-A free account includes 500 sounds, 250 AI sound effects, 15 music loops and 5
-full tracks a week, and you can make variations of a sound. To sign up or sign
-in, approve the request in your browser. The plugin then finishes adding the
-sound you picked. Check how much you've used at soundza.com/developers/keys.
+A free account includes 500 sounds a week. To sign up or sign in, approve the
+request in your browser. The plugin then finishes adding the sound you picked. Check how much you've used at soundza.com/developers/keys.
 
 ## Updates
 
@@ -50,7 +49,6 @@ elsewhere. Your settings are stored outside it and survive updates.
 The plugin sends these things to soundza:
 
 - **Your searches and filters**, and which sounds you add.
-- **Prompts** you type to generate a sound or music.
 - **The plugin and Godot versions**, with every request. The plugin also
   uses them when the editor starts, to check for updates and notices.
 - **A random install ID**, made the first time the plugin runs. We use it to
