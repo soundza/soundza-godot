@@ -1,12 +1,12 @@
 @tool
 extends RefCounted
-## A set of takes as one AudioStreamRandomizer, with the kit export's settings
-## (#980, services/audio-analyzer/app/game_sound/engine/godot.py): no repeats,
+## A set of takes as one AudioStreamRandomizer, with the same settings
+## as soundza's Godot kit export: no repeats,
 ## a little pitch drift and ±1 dB on effects, none on UI sounds.
 
-## The pitch drift kits give effects (SFX_PITCH_VARIATION in src/lib/kits/kit.ts).
+## The pitch drift kits give effects.
 const SFX_PITCH_VARIATION := 0.05
-## Up to ±1 dB per play on effects that drift (VOLUME_OFFSET_DB in godot.py).
+## Up to ±1 dB per play on effects that drift.
 const VOLUME_OFFSET_DB := 1.0
 
 

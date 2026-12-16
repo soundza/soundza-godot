@@ -7,7 +7,7 @@ extends RefCounted
 ## never committed. Per-project options live in ProjectSettings under soundza/.
 
 ## The stored key changed: signed in, signed out, or dropped after the server
-## rejected it (G5's header listens).
+## rejected it (the account line listens).
 signal key_changed
 
 const DEFAULT_BASE_URL := "https://api.soundza.com/v1"
@@ -77,7 +77,7 @@ func set_api_key(key: String) -> void:
 	key_changed.emit()
 
 
-## Stores the key a sign-in returned, and its name for the header (G5).
+## Stores the key a sign-in returned, and its name for the header.
 func sign_in(key: String, key_name: String) -> void:
 	_store.set_setting(API_KEY, key.strip_edges())
 	_store.set_setting(KEY_NAME, key_name.strip_edges())

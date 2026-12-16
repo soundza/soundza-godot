@@ -1,6 +1,6 @@
 @tool
 extends VBoxContainer
-## Make with AI (G6, G10b; docs/godot-plugin-ux.md "Make with AI"): the one
+## Make with AI: the one
 ## Make component, in the dock and in the Sounds tab alike (each panel has
 ## its own, in whatever shape the panel has). Sound effect · Loop · Full
 ## track, what to make, one button, then the takes as result rows with the
@@ -12,7 +12,7 @@ extends VBoxContainer
 ## own button, "Use set on JumpSound" or "Add set (7 takes)", and each take's
 ## Add in its ⋯.
 ##
-## It runs on G6's generator (generate/generator.gd), shared by every panel,
+## It runs on the generator (generate/generator.gd), shared by every panel,
 ## so only one job runs at a time. A full track and variations need an
 ## account; a guest is asked to sign in first, and it starts by itself
 ## afterwards (`needs_sign_in`).
@@ -20,7 +20,7 @@ extends VBoxContainer
 ## `state` is "idle", "working", "done" or "error".
 
 ## Signing in comes first: `retry` makes it again, `what` says what it was,
-## `id` keeps one per request (G5's retry_after_sign_in).
+## `id` keeps one per request (sign-in's retry_after_sign_in).
 signal needs_sign_in(retry: Callable, what: String, id: String, message: String)
 ## Sound effect, Loop or Full track was picked (the footer's wording follows).
 signal kind_changed(kind: String)
@@ -68,7 +68,7 @@ var _config: Config
 var _settings: Settings
 var _preview: Preview
 var _row_actions: RowActions
-## G6's generator, or null while Generate isn't loaded.
+## The generator, or null while Generate isn't loaded.
 var _generator: Node
 var _scale := 1.0
 var _kinds: HBoxContainer
@@ -158,8 +158,8 @@ func open(prompt := "", new_kind := "", from_no_results := false) -> void:
 	_update_make_button()
 
 
-## Fills an empty prompt with `text` (the search the person just made, plan
-## G6), as a loop when they came from music. Never replaces what they wrote,
+## Fills an empty prompt with `text` (the search the person just made),
+## as a loop when they came from music. Never replaces what they wrote,
 ## and never while something is being made.
 func prefill(text: String, music := false) -> void:
 	if state == "working" or kind == VARY or not _prompt.text.strip_edges().is_empty() or text.strip_edges().is_empty():

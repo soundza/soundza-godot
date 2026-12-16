@@ -2,14 +2,14 @@
 extends EditorPlugin
 ## Test only. tests/run.sh starts a headless editor with this plugin enabled,
 ## against the mock's "guest" scenario. It turns the Soundza plugin on and
-## checks the editor hooks (G4):
+## checks the editor hooks:
 ## - the searches guessed from node and file names;
 ## - the Inspector button: shown on an empty audio player only, searches for
 ##   the node's name, selects the node for Use on, and hides once the player
 ##   has a stream;
 ## - the command palette entries;
 ## - the FileSystem right-click items on 4.4+, and none on 4.3;
-## - the UX follow-ups (docs/godot-plugin-ux.md): the Inspector button on an
+## - the UX follow-ups: the Inspector button on an
 ##   exported AudioStream variable, with Use on targeting it; its one-time
 ##   hint; the script editor's right-click on words like jump_sound (4.4+);
 ##   the Inspector property right-click (4.7+); the first-run toast (4.4+)
@@ -47,7 +47,7 @@ func _run() -> void:
 	var settings := EditorInterface.get_editor_settings()
 	OS.set_environment("SOUNDZA_BASE_URL", "%s/guest/v1" % OS.get_environment("SOUNDZA_MOCK_URL"))
 	settings.set_setting("soundza/api_key", "")
-	# With the dock (G10) on screen, these search there instead of the tab;
+	# With the dock on screen, these search there instead of the tab;
 	# tests/dock_check covers that.
 	settings.set_setting("soundza/show_dock", false)
 	# As in a project where the plugin was never on.

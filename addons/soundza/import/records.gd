@@ -5,7 +5,7 @@ extends RefCounted
 ## see every import even if the audio folder changes:
 ## - the license file (Project Settings › Soundza › License file): a header
 ##   once, then one line per imported file;
-## - `.soundza.json`: what was imported, for credits (G7) and removals.
+## - `.soundza.json`: what was imported, for credits and removals.
 ##
 ## Shape of `.soundza.json`:
 ##   {"version": 1, "sounds": [{
@@ -16,7 +16,7 @@ extends RefCounted
 ##     "imported": "2026-12-10T12:00:00",
 ##     "takes": [{"id": "<sound or variation id>", "file": "…", "ai": false}]  (sets only)
 ##   }]}
-## `ai_content` is the API's value as given (G7's credits tell "made with AI"
+## `ai_content` is the API's value as given (the credits tell "made with AI"
 ## from "made with some AI"); `ai` stays for records written before it, and
 ## is true for both.
 
@@ -36,8 +36,7 @@ static func home() -> String:
 	return home_override if not home_override.is_empty() else HOME
 const RECORD_VERSION := 1
 
-## The header the API sends as optional_license_file.header
-## (LICENSE_FILE_HEADER in src/server/public-api/serialize.ts), for an answer
+## The header the API sends as optional_license_file.header, for an answer
 ## without one.
 const DEFAULT_HEADER := """Sounds from Soundza — https://soundza.com
 =========================================
@@ -119,7 +118,7 @@ static func append_record(root: String, sound: Dictionary, file: String, takes: 
 		"license": _license_url(sound),
 		"imported": Time.get_datetime_string_from_system(true),
 	}
-	# Named hook for G7 (credits): keep the API's AI value as it came.
+	# For credits: keep the API's AI value as it came.
 	if String(sound.get("ai_content", "")) in ["ai", "some_ai"]:
 		entry["ai_content"] = String(sound.ai_content)
 	if not takes.is_empty():
@@ -293,8 +292,8 @@ static func reload_open_tabs() -> void:
 
 
 ## Moves records from before they lived at HOME: `.soundza.json` and the
-## license file named `license_name` in `legacy_root` (the audio folder, as
-## G3 and G7 kept them) are merged into the ones in `home`, and only then
+## license file named `license_name` in `legacy_root` (the audio folder, where
+## older versions kept them) are merged into the ones in `home`, and only then
 ## removed. Entries already there (same id and file) and license lines
 ## already there are skipped; moved license lines name their files from
 ## `home`. Anything unreadable is left exactly as it is. Returns OK when

@@ -12,8 +12,8 @@ const AMBIENCE := "ambience"
 
 ## The longest file name stem we make from a title.
 const MAX_STEM := 60
-## `GET /v1/sounds/{id}/file?format=ogg` refuses sounds longer than this
-## (MAX_OGG_SOURCE_S in src/server/public-api/ogg.ts), so they come as WAV.
+## `GET /v1/sounds/{id}/file?format=ogg` refuses sounds longer than this,
+## so they come as WAV.
 const MAX_OGG_SECONDS := 300.0
 const WINDOWS_RESERVED: Array[String] = [
 	"con", "prn", "aux", "nul",
@@ -48,7 +48,7 @@ static func folder_for(sound: Dictionary) -> String:
 	return SFX
 
 
-## The bus G9 adds for this kind of sound (SFX, UI, Music or Ambience).
+## The audio bus the plugin adds for this kind of sound (SFX, UI, Music or Ambience).
 static func bus_for(sound: Dictionary) -> String:
 	match folder_for(sound):
 		UI:
@@ -64,7 +64,7 @@ static func is_music_or_ambience(sound: Dictionary) -> bool:
 	return folder_for(sound) in [MUSIC, AMBIENCE]
 
 
-## The sound's `loop` (format C2), or {} when the API didn't send one.
+## The sound's `loop`, or {} when the API didn't send one.
 static func loop_info(sound: Dictionary) -> Dictionary:
 	var loop: Variant = sound.get("loop")
 	return loop if loop is Dictionary else {}
@@ -83,8 +83,8 @@ static func loop_start(sound: Dictionary) -> float:
 
 
 ## Whether the imported file should loop. A loop window or `seamless: true`
-## says so. Music and ambience loop by default when the API doesn't say (the
-## plan's default), unless it says `seamless: false`.
+## says so. Music and ambience loop by default when the API doesn't
+## say, unless it says `seamless: false`.
 static func should_loop(sound: Dictionary) -> bool:
 	if has_loop_window(sound):
 		return true
@@ -106,13 +106,19 @@ static func format_for(sound: Dictionary, music_format: String) -> String:
 	return "ogg"
 
 
+## Audio file extensions the plugin will write. Anything else the server
+## sends falls back to "wav".
+const AUDIO_EXTENSIONS: Array[String] = ["wav", "ogg", "mp3", "flac"]
+
+
 ## The extension of the file we'll get: "ogg" for an OGG copy, otherwise the
-## listed one ("wav" when the API doesn't say).
+## listed one if it's an audio extension ("wav" when the API doesn't say, or
+## says something else).
 static func extension_for(sound: Dictionary, format: String) -> String:
 	if format == "ogg":
 		return "ogg"
-	var ext := String(sound.get("file_extension", "")).to_lower().trim_prefix(".")
-	return ext if ext.is_valid_identifier() else "wav"
+	var ext := str(sound.get("file_extension", "")).to_lower().trim_prefix(".")
+	return ext if ext in AUDIO_EXTENSIONS else "wav"
 
 
 ## The stem for a sound: from its title, or from the slug in its url when the
@@ -182,7 +188,7 @@ static func unique_set_stem(folder: String, file_stem: String, ext: String, take
 	return ""
 
 
-## "footsteps_01.wav": the kit export's numbering (#980).
+## "footsteps_01.wav": the kit export's numbering.
 static func take_name(set_stem: String, index: int, ext: String) -> String:
 	return "%s_%02d.%s" % [set_stem, index + 1, ext]
 

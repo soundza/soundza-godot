@@ -1,6 +1,6 @@
 @tool
 extends RefCounted
-## Loop settings for a sound's import (format C2), written to its .import file
+## Loop settings for a sound's import, written to its .import file
 ## before Godot first imports it, so it's imported once, already looping.
 ## Godot fills in the options left out with their defaults and keeps ours.
 

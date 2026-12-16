@@ -89,7 +89,7 @@ func check(force := false) -> bool:
 			break
 		seen_pages[next_page] = true
 		# next_page is followed as it came (since, cursor, anything else), but
-		# only on our API's removals route (C4: never another host).
+		# only on our API's removals route (never another host).
 		var next_query := _next_query(next_page)
 		if next_query.is_empty():
 			last_error = "bad_next_page"

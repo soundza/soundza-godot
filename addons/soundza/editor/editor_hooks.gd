@@ -1,7 +1,6 @@
 @tool
 extends Node
-## Ways into Soundza from the rest of the editor (plan §5 G4,
-## docs/godot-plugin-ux.md):
+## Ways into Soundza from the rest of the editor:
 ## - the Inspector button on any empty AudioStream property: a player's
 ##   Stream, or an exported `hit_sound` on a script (inspector_button.gd);
 ## - command palette entries;
@@ -14,16 +13,16 @@ extends Node
 ##
 ## Each searches in the nearest view (_view()). A search for a node's
 ## property also selects that node and tells the importer to target that
-## property (importer.set_property_target(), G3), so Use on puts the sound
+## property (importer.set_property_target()), so Use on puts the sound
 ## right there. Each search says where it started (Client client_header():
 ## "from/inspector", "from/palette", "from/filesystem", "from/script",
 ## "from/property"), so Inspector searches can be counted against all plugin
-## searches (plan §6).
+## searches.
 ##
 ## The first time the plugin is turned on in a project, it says so once: a
 ## toast on 4.4+, a line in the dock on 4.3 (_welcome()).
 ##
-## Hooks used in G2's files (C5): main_screen.search(text, source) and
+## Hooks used in other files: main_screen.search(text, source) and
 ## main_screen.focus_search(), search_view.show_line() (through notify.gd).
 ##
 ## No drag and drop from results: Godot asks for the drag data when the drag
@@ -40,12 +39,13 @@ const FileMenu := preload("file_menu.gd")
 const ScriptMenu := preload("script_menu.gd")
 const PropertyMenu := preload("property_menu.gd")
 const Notify := preload("notify.gd")
+const Links := preload("../links.gd")
 
 ## Leading words in code names that say what's done with a sound.
 const CODE_VERBS := ["play", "stop", "get", "set", "load", "start", "trigger", "on"]
 const META_SECTION := "soundza"
 const WELCOMED := "welcomed"
-## The line in the dock (docs/godot-plugin-ux.md wording), and the toast,
+## The line in the dock, and the toast,
 ## which shows in a corner where "here" would point at nothing.
 const WELCOME_TEXT := "soundza is ready. Search sounds here, or open the Sounds tab."
 const WELCOME_TOAST := "soundza is ready. Search sounds in the dock, or open the Sounds tab."
@@ -68,7 +68,7 @@ var _file_menu: Object
 var _script_menu: Object
 var _property_menu: Object
 var _commands: Array[String] = []
-## G10's dock (dock/dock.gd sets it while the dock exists). The one decision:
+## The dock (dock/dock.gd sets it while the dock exists). The one decision:
 ## searches go to the Sounds tab while it's the current main screen, else to
 ## the dock while it's on screen (so the scene stays in view), else to the
 ## tab. See _view().
@@ -92,7 +92,7 @@ func _enter_tree() -> void:
 		_commands.append(key)
 
 	# Godot 4.4+ only; on 4.3 the right-click items aren't there.
-	_file_menu = FileMenu.create(describe_files, find_similar, Callable(OS, "shell_open"), _plugin._get_plugin_icon())
+	_file_menu = FileMenu.create(describe_files, find_similar, _open_link, _plugin._get_plugin_icon())
 	if _file_menu != null:
 		_plugin.call("add_context_menu_plugin", FileMenu.slot(), _file_menu)
 	# Godot 4.4+: in the script editor's code.
@@ -178,7 +178,7 @@ func find_for_node(node: Node, source := "inspector") -> void:
 
 
 ## The Inspector button and the property right-click: selects `node`, has
-## Use on target `property` on it (G3's importer), and searches for a guess
+## Use on target `property` on it (the importer), and searches for a guess
 ## from the property's name ("hit_sound" -> "hit"), or the node's for a
 ## player's stream.
 func find_for_property(node: Node, property: String, source := "inspector") -> void:
@@ -198,6 +198,11 @@ func find_for_property(node: Node, property: String, source := "inspector") -> v
 		find_a_sound()
 		return
 	await search(query, source)
+
+
+## "Open on soundza.com" in the FileSystem menu: the link from .soundza.json.
+func _open_link(url: String) -> void:
+	Links.open(url)
 
 
 ## Right-click "Find similar on Soundza".
@@ -317,7 +322,7 @@ func _node_with_property(property: String) -> Node:
 
 
 ## Where a search goes: the Sounds tab while you're looking at it, else the
-## dock (G10) while it's visible, else the tab.
+## dock while it's visible, else the tab.
 func _view() -> Control:
 	if _main_screen.is_visible_in_tree():
 		return _main_screen

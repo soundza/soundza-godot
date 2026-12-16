@@ -83,7 +83,7 @@ func _init() -> void:
 	show_intro("", "")
 
 
-## The sign-up pop-up a guest gets on reaching what a guest gets (plan §3.3):
+## The sign-up pop-up a guest gets on reaching what a guest gets:
 ## `heading` (Words.sign_up_title), what a free account gets, Sign up free or
 ## Not now, "Already have an account? Sign in", and `resume`, what will carry on.
 func show_sign_up(heading: String, resume: String) -> void:

@@ -183,7 +183,7 @@ func _test_error_mapping() -> void:
 	_check(fired == {"key_rejected": 1}, "a rejected SOUNDZA_API_KEY emits key_rejected")
 	_check(settings.api_key() == "sk_stored", "a rejected SOUNDZA_API_KEY leaves the stored key alone")
 
-	# G6 polls a job with the key it started with: a rejection of an older key
+	# Generate polls a job with the key it started with: a rejection of an older key
 	# isn't about the one in use.
 	fired.clear()
 	await client.request_json(HTTPClient.METHOD_GET, "/errors/invalid_key", {}, null, "", Client.TIMEOUT_SEC, "sk_older")
@@ -302,7 +302,7 @@ func _test_config_cache_and_offline() -> void:
 	await config.refresh()
 	_check(config.source == "network", "first refresh fetches (source %s)" % config.source)
 	_check(config.feature("generate_sound") and config.feature("vary"), "features are exposed")
-	_check(not config.feature("guest"), "guest is off until S3")
+	_check(not config.feature("guest"), "guest is off until the config turns it on")
 	_check(not config.feature("no_such_feature"), "unknown features are off")
 	var filter_keys := config.filters().map(func(f: Dictionary) -> String: return f.key)
 	_check(filter_keys == ["type", "mood"], "filters are type and mood (got %s)" % [filter_keys])
@@ -446,7 +446,7 @@ func _test_main_screen_states() -> void:
 
 
 func _test_fetch_bytes() -> void:
-	_section("preview fetch (format C4)")
+	_section("preview fetch")
 	var settings := _settings(_mock + "/guest/v1")
 	settings.set_api_key("sk_secret")
 	var client := _client(settings)
@@ -565,7 +565,7 @@ func _test_result_row_text() -> void:
 
 
 func _test_row_actions() -> void:
-	_section("row_actions hook (format C5)")
+	_section("row_actions hook")
 	var actions := RowActions.new()
 	var pressed := []
 	actions.add("fake_add", "Add", func(sound: Dictionary, button: Button) -> void:
@@ -600,7 +600,7 @@ func _test_row_actions() -> void:
 	_check(not row.more_button().visible, "with one action and nothing else, no ⋯")
 	row.queue_free()
 
-	# An action in progress, the way G3's Add will work: state kept by sound id.
+	# An action in progress, the way Add works: state kept by sound id.
 	var importing := {}
 	var pending := RowActions.new()
 	pending.add("import", func(s: Dictionary) -> String: return "Adding…" if importing.has(s.id) else "Add",
@@ -847,7 +847,7 @@ func _test_paging() -> void:
 	_check(ids.size() == 45, "no result is shown twice")
 	await _free_screen(screen)
 
-	# Today's keyless search: no previews and three pages (docs/godot-plugin-workplan.md C1).
+	# Today's keyless search: no previews and three pages.
 	screen = await _screen("keyless")
 	view = screen.search_view()
 	await view.search("coin")
@@ -950,12 +950,12 @@ func _test_preview() -> void:
 	var asked := []
 	screen.sign_in_requested.connect(func() -> void: asked.append(true))
 	first.sign_in_to_listen_button().pressed.emit()
-	_check(asked.size() == 1, "which asks for sign-in (G5)")
+	_check(asked.size() == 1, "which asks for sign-in")
 	await _free_screen(screen)
 
 
 func _test_guest() -> void:
-	_section("no guest counts (S3b)")
+	_section("no guest counts")
 	var screen := await _screen("guest")
 	var view: SearchView = screen.search_view()
 	_check(view.guest_text() == "", "nothing shows before a response")
@@ -971,13 +971,13 @@ func _test_guest_limit() -> void:
 	var got := []
 	screen._config._client.guest_limit.connect(func(response: Client.Response) -> void: got.append(response))
 	await view.search("guest limit")
-	_check(got.size() == 1 and got[0].error_code == "guest_limit" and got[0].status == 429, "a 429 guest_limit emits guest_limit for sign-in (G5)")
+	_check(got.size() == 1 and got[0].error_code == "guest_limit" and got[0].status == 429, "a 429 guest_limit emits guest_limit for sign-in")
 	_check(not view.is_limit_bar_visible(), "the sign-up pop-up says it, not a bar over the results")
 	_check(view.error_text().contains("Sign up free to keep adding"), "and the search area says it in our words (%s)" % view.error_text())
 
 	got.clear()
 	await screen._config._client.request_json(HTTPClient.METHOD_GET, "/errors/guest_limit")
-	_check(got.size() == 1, "a guest_limit from any request the plugin makes (an import, G3) does the same")
+	_check(got.size() == 1, "a guest_limit from any request the plugin makes (an import) does the same")
 	await _free_screen(screen)
 
 

@@ -1,10 +1,9 @@
 @tool
 extends RefCounted
-## The plugin's own words for what the API says (docs/godot-plugin-ux.md,
-## Words). The API's `error.message` is written for agents and other clients:
+## The plugin's own words for what the API says. The API's `error.message` is written for agents and other clients:
 ## it can hold raw seconds and URLs, so it is never shown to people. Every
 ## failure the person sees goes through `line()`, which maps the error code
-## (and a guest_limit's `limit`, format C1) to one of the lines below.
+## (and a guest_limit's `limit`) to one of the lines below.
 ##
 ## The details (code, HTTP status, the server's message) go to the Output
 ## panel only in debug mode: the editor started with --verbose, or
@@ -18,14 +17,14 @@ extends RefCounted
 ## What a free account gets a week, when the config doesn't say.
 const ACCOUNT_FALLBACK := {"sounds_week": 500, "ai_sounds_week": 250, "music_loops_week": 15}
 
-## The footer as a guest: one of these, then "Sign in" (plan §3.3). Short
+## The footer as a guest: one of these, then "Sign in". Short
 ## enough to fit whole in a 250 px dock.
 ## One link: what an account gets, and the way to get it.
 const FOOTER_SOUNDS := "Sign in free: %d sounds a week"
 const FOOTER_MAKE := "Sign in free: %d AI sounds a week"
 const FOOTER_MUSIC := "Sign in free: %d music loops a week"
 
-## The sign-up pop-up (plan §3.3), shown when a guest reaches what a guest gets.
+## The sign-up pop-up, shown when a guest reaches what a guest gets.
 const SIGN_UP_TITLE := "Sign up free to keep adding sounds"
 const SIGN_UP_MAKE_TITLE := "Sign up free to keep making sounds"
 const SIGN_UP_BODY := "A free account gets you %d sounds a week and %d AI sounds, for any game, commercial too."
@@ -46,14 +45,6 @@ static var _account := {}
 ## Takes the config's `account` block ({} or anything else: the fallback).
 static func set_account(account: Variant) -> void:
 	_account = account if account is Dictionary else {}
-
-
-## The config's `guest_limits` block, for "You've used your 3 free sounds".
-static var _guest_limits := {}
-
-
-static func set_guest_limits(limits: Variant) -> void:
-	_guest_limits = limits if limits is Dictionary else {}
 
 
 ## What a free account gets a week: "sounds_week", "ai_sounds_week" or
@@ -166,50 +157,31 @@ static func for_response(response: Object, context := "") -> String:
 	return line(String(response.get("error_code")), response.get("data"), context)
 
 
-## The pop-up's heading for a guest_limit body (format C1): making with AI,
-## or adding sounds.
+## The pop-up's heading for a guest_limit body: making with AI,
+## or adding sounds. Just the offer, never a count of what was used, so it
+## doesn't sound like the rest cost money.
 static func sign_up_title(data: Variant) -> String:
-	var used := used_text(data)
-	if not used.is_empty():
-		return "%s. %s" % [used, "Sign up free to keep making." if is_make_limit(data) else "Sign up free to keep adding."]
+	if _is_guest_limit(data):
+		return SIGN_UP_MAKE_TITLE if is_make_limit(data) else SIGN_UP_TITLE
 	if data is Dictionary and data.get("error") is Dictionary and String(data.error.get("code", "")) in ["missing_key", "key_required"]:
 		return "Adding sounds needs a free account"
 	return SIGN_UP_MAKE_TITLE if is_make_limit(data) else SIGN_UP_TITLE
 
 
-## The view's line when an add needs an account: what happened, in a few
-## words ("You've used your 3 free sounds."). The pop-up carries the offer.
+## The view's line when an add needs an account ("Sign up free to keep
+## adding sounds."). The pop-up carries the rest of the offer.
 static func short_account_line(data: Variant) -> String:
-	var used := used_text(data)
-	if not used.is_empty():
-		return used + "."
+	if _is_guest_limit(data):
+		return (SIGN_UP_MAKE_TITLE if is_make_limit(data) else SIGN_UP_TITLE) + "."
 	if data is Dictionary and data.get("error") is Dictionary and String(data.error.get("code", "")) in ["missing_key", "key_required"]:
 		return "Adding sounds needs a free account."
 	return SIGN_IN_NEEDED
 
 
-## What happened, from a guest_limit's `limit` and the config's guest
-## limits: "You've used your 3 free sounds". "" when either is unknown.
-static func used_text(data: Variant) -> String:
+## Whether the body names a guest limit (`limit`, e.g. "imports_per_install").
+static func _is_guest_limit(data: Variant) -> bool:
 	var limit: Variant = data.get("limit") if data is Dictionary else null
-	if not limit is String:
-		return ""
-	var count: Variant = _guest_limits.get(limit)
-	if not (count is int or count is float) or count < 1:
-		return ""
-	var n := int(count)
-	match limit:
-		"imports_per_install":
-			return "You've used your %d free sound%s" % [n, "" if n == 1 else "s"]
-		"makes_per_install":
-			return "You've used your free AI sound" if n == 1 else "You've used your %d free AI sounds" % n
-		"imports_per_address_per_day":
-			return "You've added %d sounds today without an account" % n
-		"makes_per_address_per_day":
-			return "You've made %d AI sounds today without an account" % n
-		"music_per_address_per_day":
-			return "You've made today's free music loop" if n == 1 else "You've made %d music loops today" % n
-	return ""
+	return limit is String and not limit.is_empty()
 
 
 ## Whether a guest_limit was for making with AI rather than adding sounds.

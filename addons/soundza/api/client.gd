@@ -12,7 +12,7 @@ extends Node
 ## API's {"error": {"code", "message"}} shape, and the ones the rest of the
 ## plugin reacts to are also emitted as signals.
 
-## A guest hit a guest limit; the sign-in panel should open (G5).
+## A guest hit a guest limit; the sign-in panel should open.
 signal guest_limit(response: Response)
 signal rate_limited(response: Response)
 ## The key was invalid or revoked. If it was the stored key, it's been dropped.
@@ -140,8 +140,8 @@ func headers(key: String, source := "") -> PackedStringArray:
 
 ## GET/POST a path under the base URL ("/sounds", {"q": "jump"}). `source`:
 ## see client_header(). `timeout_sec` is for calls the server holds open on
-## purpose: POST /music waits up to 55 s for the track before answering (G6).
-## `key_override` replaces the stored key ("" sends none): G6 polls a job with
+## purpose: POST /music waits up to 55 s for the track before answering.
+## `key_override` replaces the stored key ("" sends none): Generate polls a job with
 ## the key that started it, since the server finds a guest's job by address
 ## and a keyed one by account.
 func request_json(method: HTTPClient.Method, path: String, query := {}, body: Variant = null, source := "", timeout_sec := TIMEOUT_SEC, key_override: Variant = null) -> Response:
@@ -214,7 +214,7 @@ func download_to(url: String, path: String) -> Response:
 
 ## Fetches a URL into memory (preview MP3s) and returns the bytes as
 ## Response.data. Sends no headers at all, not even to the API, and never the
-## key: preview links point at another host (format C4). Emits none of the
+## key: preview links point at another host. Emits none of the
 ## client's signals, so a storage host that's down never reads as Soundza
 ## being offline. A non-2xx answer or a body over MAX_FETCH_BYTES is
 ## "preview_unavailable"; a cancelled fetch is "cancelled".
@@ -406,7 +406,7 @@ func _to_response(result: int, status: int, body: PackedByteArray, parse_body :=
 		return response
 
 	# The whole error body stays readable: a guest_limit's `limit`, a
-	# slow_down's `interval` (G5).
+	# slow_down's `interval`.
 	response.data = parsed
 	var error: Variant = parsed.get("error") if parsed is Dictionary else null
 	if error is Dictionary and error.get("code") is String:
@@ -440,7 +440,7 @@ func _emit_for(response: Response, sent_key: String) -> void:
 		"rate_limited":
 			rate_limited.emit(response)
 		"invalid_key", "revoked_key":
-			# Only the key in use: an older one (G6 polls with the key a job
+			# Only the key in use: an older one (Generate polls with the key a job
 			# started with) being rejected says nothing about the current one.
 			if sent_key == _settings.api_key():
 				_settings.drop_rejected_key(sent_key)

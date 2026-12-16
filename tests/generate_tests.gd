@@ -1,5 +1,5 @@
 extends RefCounted
-## Generate tests (G6), run from tests/run.gd with its helpers and the mock API
+## Generate tests, run from tests/run.gd with its helpers and the mock API
 ## (mock_generate.py has the generation routes and the words that pick errors).
 
 const Settings := preload("res://addons/soundza/settings.gd")
@@ -71,7 +71,7 @@ func _test_takes() -> void:
 	t._check(entry == "\n- sfx/laser_zap_1.wav — \"laser zap\" — AI-generated with soundza.com [AI-generated]", "its license line says AI-generated, with no expiring link (%s)" % entry.c_escape())
 
 	var loop := Takes.music_sound({"id": "m1", "prompt": "calm piano", "loop": {"url": "https://soundza.com/g/a", "ogg_url": "https://soundza.com/g/a?format=ogg", "preview_url": "https://soundza.com/g/a?format=mp3", "duration_s": 32.0, "bpm": 90, "seamless": true}}, "Calm piano")
-	t._check(loop.type == "music" and loop.loop == {"seamless": true} and loop.duration == 32.0 and loop.bpm == 90, "a Stable loop is seamless music (format C2)")
+	t._check(loop.type == "music" and loop.loop == {"seamless": true} and loop.duration == 32.0 and loop.bpm == 90, "a Stable loop is seamless music")
 	t._check(loop.generated.files.m1 == {"url": "https://soundza.com/g/a", "ogg_url": "https://soundza.com/g/a?format=ogg"}, "with its WAV and OGG links")
 	var track := Takes.music_sound({"id": "m2", "prompt": "epic", "track": {"url": "https://soundza.com/g/b", "duration_s": 120.0}}, "Epic")
 	t._check(track.loop == {"seamless": false}, "a full track doesn't loop")
@@ -87,12 +87,12 @@ func _test_takes() -> void:
 func _test_error_text() -> void:
 	t._section("generate: plain messages")
 	t._check(Takes.retry_after({"error": {"retry_after": 7}}) == 7 and Takes.retry_after({"error": {"details": {"retry_after": 3600}}}) == 3600 and Takes.retry_after(null) == 0, "retry_after from either place")
-	Words.set_guest_limits({"imports_per_install": 3, "makes_per_install": 1})
-	t._check(Words.sign_up_title({"error": {"code": "guest_limit"}, "limit": "imports_per_install"}) == "You've used your 3 free sounds. Sign up free to keep adding.", "a guest limit says what happened first (%s)" % Words.sign_up_title({"limit": "imports_per_install"}))
-	t._check(Words.sign_up_title({"limit": "makes_per_install"}) == "You've used your free AI sound. Sign up free to keep making.", "and for making")
+	t._check(Words.sign_up_title({"error": {"code": "guest_limit"}, "limit": "imports_per_install"}) == "Sign up free to keep adding sounds", "a guest limit is just the offer, no used count (%s)" % Words.sign_up_title({"limit": "imports_per_install"}))
+	t._check(Words.sign_up_title({"limit": "makes_per_install"}) == "Sign up free to keep making sounds", "and for making")
 	t._check(Words.sign_up_title({"error": {"code": "missing_key"}}) == "Adding sounds needs a free account", "guests off: says an account is needed")
-	Words.set_guest_limits({})
-	t._check(Words.sign_up_title({"limit": "imports_per_install"}) == Words.SIGN_UP_TITLE, "no config numbers: just the offer")
+	t._check(Words.short_account_line({"limit": "imports_per_address_per_day"}) == "Sign up free to keep adding sounds.", "the view's line for an adding limit")
+	t._check(Words.short_account_line({"limit": "makes_per_install"}) == "Sign up free to keep making sounds.", "the view's line for a making limit")
+	t._check(Words.short_account_line({"error": {"code": "missing_key"}}) == "Adding sounds needs a free account.", "the view's line with guests off")
 	var weekly := {"error": {"code": "rate_limited", "limit": "account_downloads_per_week", "retry_after": 86400 * 3}}
 	t._check(Words.line("rate_limited", weekly, "import") == "You've reached this week's limit for adding sounds. You can add more in 3 days. Your usage is at soundza.com/developers/keys.",
 		"a weekly limit on adding sounds says it's the week's, and when (%s)" % Words.line("rate_limited", weekly, "import"))
@@ -378,7 +378,7 @@ func _test_make_runs() -> void:
 	var actions: Array = rows[0].action_buttons().map(func(b: Button) -> String: return b.text)
 	t._check("Add" in actions, "Add from row_actions, like a search result (%s)" % [actions])
 	t._check(not setup.generate.can_vary(rows[0].sound), "no variations for a guest")
-	t._check(screen.search_view().guest_text() == "", "nothing counts down (S3b)")
+	t._check(screen.search_view().guest_text() == "", "nothing counts down")
 
 	make.set_kind(MakePanel.TRACK)
 	make._prompt.text = "tense chase"
@@ -602,7 +602,7 @@ func _test_guest_limit_sign_in() -> void:
 
 
 func _test_import_takes() -> void:
-	t._section("generate: takes import like catalog sounds (G3)")
+	t._section("generate: takes import like catalog sounds")
 	Settings.register_project_settings()
 	var old_folder: Variant = ProjectSettings.get_setting("soundza/audio_folder")
 	ProjectSettings.set_setting("soundza/audio_folder", AUDIO + "/")
@@ -622,18 +622,18 @@ func _test_import_takes() -> void:
 	t._check(added.ok and added.file == AUDIO + "/sfx/laser_zap.wav" and FileAccess.file_exists(added.file), "a take is saved to sfx/ (%s)" % added.get("file"))
 	var last: Dictionary = await t._last()
 	var headers: Dictionary = last.get("take_headers", {})
-	t._check(not headers.has("authorization") and not headers.has("x-soundza-client") and not headers.has("x-soundza-install"), "its link gets none of our headers (format C4)")
+	t._check(not headers.has("authorization") and not headers.has("x-soundza-client") and not headers.has("x-soundza-install"), "its link gets none of our headers")
 	var license := FileAccess.get_file_as_string(AUDIO + "/SOUNDZA_LICENSE.txt")
 	t._check(license.contains("- sfx/laser_zap.wav — \"laser zap\" — AI-generated with soundza.com [AI-generated]"), "the license file marks it AI-generated")
 	var record := Records.read_record(AUDIO)
 	var entry: Dictionary = record.sounds[-1]
-	t._check(entry.ai == true and entry.get("ai_content") == "ai" and entry.id == sound.sounds[0].id and entry.title == "Laser zap", ".soundza.json says ai: true and ai_content \"ai\" (G7's credits say made with AI)")
+	t._check(entry.ai == true and entry.get("ai_content") == "ai" and entry.id == sound.sounds[0].id and entry.title == "Laser zap", ".soundza.json says ai: true and ai_content \"ai\" (the credits say made with AI)")
 
 	var music: Dictionary = await generator.generate_music("calm piano", "stable")
 	var loop: Dictionary = await importer.import_sound(music.sounds[0])
 	t._check(loop.ok and loop.file == AUDIO + "/music/calm_piano.ogg", "a Stable loop comes as OGG into music/ (%s)" % loop.get("file"))
 	last = await t._last()
-	t._check(last.get("take_files", [])[-1].get("format") == "ogg", "from its ogg_url (format C2)")
+	t._check(last.get("take_files", [])[-1].get("format") == "ogg", "from its ogg_url")
 	var import_cfg := ConfigFile.new()
 	import_cfg.load(loop.file + ".import")
 	t._check(import_cfg.get_value("params", "loop", false) == true, "set to loop")
@@ -678,7 +678,7 @@ func _wired(screen: MainScreen, sign_in: Node = null) -> Dictionary:
 	var generate := Generate.new(null, client, screen._config, client._settings, screen, sign_in)
 	generate.generator.wait = func(_seconds: float) -> void: await t.process_frame
 	t.root.add_child(generate)
-	# G3's Add and Use on, as plugin.gd adds them before Generate.
+	# Add and Use on, as plugin.gd adds them before Generate.
 	var importer := Importer.new(null, client, client._settings, screen)
 	t.root.add_child(importer)
 	return {"generate": generate, "importer": importer}

@@ -16,17 +16,17 @@ Routes take a scenario prefix, so one server covers every case:
                                              and the queries that trigger each state)
   POST /<scenario>/v1/feedback               {"sent": true, ...}, like POST /v1/feedback
   GET /<scenario>/v1/sounds/<id>              one sound, like GET /v1/sounds/:id?for=godot, with
-                                             mix, loop (format C2), optional_license_file and,
+                                             mix, loop, optional_license_file and,
                                              with a key, variations.items (see IMPORT_DETAILS)
   GET /<scenario>/v1/sounds/<id>/file         302 to /storage/<id>.wav on another host, or
-                                             .ogg with ?format=ogg (format C2); "limited"
+                                             .ogg with ?format=ogg; "limited"
                                              answers 429 guest_limit without a key (the
-                                             blocked import sign-in, G5, retries)
+                                             blocked import sign-in retries)
   GET /storage/<id>.wav|.ogg                  the file: a generated sine WAV, or
                                              fixtures/loop.ogg (signed-link stand-in)
   POST /<scenario>/v1/auth/device            starts a device sign-in, shaped like
-                                             device-sign-in.ts handleDeviceStart
-  POST /<scenario>/v1/auth/token             one poll, shaped like handleDeviceToken; what it
+                                             the API's
+  POST /<scenario>/v1/auth/token             one poll, shaped like the API's; what it
                                              answers is set with POST /_mock/sign_in
   POST /_mock/sign_in                        {"outcome", "pending", "interval"} for the next
                                              sign-ins (see SIGN_IN_OUTCOMES)
@@ -36,7 +36,7 @@ Routes take a scenario prefix, so one server covers every case:
   GET /media/l/<slug>.mp3                    fixtures/preview.mp3, the stand-in for a
                                              preview link (the API links to another host)
   GET /<scenario>/v1/removals?since=          REMOVALS removed at or after `since`, like
-                                             GET /v1/removals; guests too (G7). "paged"
+                                             GET /v1/removals; guests too. "paged"
                                              answers one per page, with a next_page that
                                              keeps `since` and adds a `cursor` (like the
                                              real API); "stuck" answers the same next_page
@@ -84,14 +84,14 @@ ERRORS: dict[str, tuple[int, bytes]] = {
         ("not_found", 404, "No sound with that id."),
     ]
 }
-# Format C1 (docs/godot-plugin-workplan.md): a guest over a limit.
+# A guest over a limit.
 GUEST_LIMIT_BODY = {
     "error": {
         "code": "guest_limit",
         "message": "Without an account you can add 3 sounds. Sign in for free to keep going.",
     },
     "limit": "imports_per_install",
-    # The keyless sign-in steps (KEYLESS_EXTRAS.sign_in in keyless.ts), cut short.
+    # The keyless sign-in steps the API sends, cut short.
     "sign_in": "Soundza is free. Searching works without a key, but downloading needs an API key...",
 }
 ERRORS["guest_limit"] = (429, json.dumps(GUEST_LIMIT_BODY).encode())
@@ -107,7 +107,7 @@ ERRORS["bare_429"] = (429, b"")
 #   slow_down     the first poll is slow_down (interval 10), then approve
 #   hiccup        the first poll is a 500, then approve
 SIGN_IN_OUTCOMES = {"approve", "deny", "key_cap", "expire", "slow_down", "hiccup"}
-# The server's own key-cap text (KEY_LIMIT_MESSAGE in device-sign-in.ts).
+# The server's own key-cap text.
 KEY_CAP_MESSAGE = (
     "This account already has 10 active API keys, the most one account can hold. Revoke one "
     "you no longer use at https://soundza.com/developers/keys, then start a new sign-in."
@@ -125,21 +125,21 @@ SEARCH_SOUNDS = json.loads((FIXTURES / "search_sounds.json").read_text())
 SEARCH_TOTAL = 45
 # Keyless gets more, so its three-page stop shows before the results run out.
 KEYLESS_SEARCH_TOTAL = 100
-# Today's keyless limits (keyless.ts): KEYLESS_MAX_PAGE and KEYLESS_MAX_PER_PAGE.
+# Today's keyless limits: the last page and results per page.
 KEYLESS_MAX_PAGE = 3
 KEYLESS_MAX_PER_PAGE = 20
-# Format C1 since S3b: nothing about what a guest has left. Kept empty so the
+# Nothing about what a guest has left. Kept empty so the
 # mock can show no guest block ever reaches the plugin.
 GUEST: dict[str, object] = {}
-# What lite results keep (liteSound in keyless.ts): no preview_files, no download_url.
+# What lite results keep: no preview_files, no download_url.
 LITE_FIELDS = [
     "id", "url", "title", "description", "type", "duration", "bpm", "key",
     "loop_seamless", "tags", "file_extension", "pack", "ai_content", "variations",
     "creator", "license", "attribution",
 ]  # fmt: skip
 FEEDBACK_KINDS = {"missing_sound", "bad_results", "bug", "limits", "idea", "praise", "other"}
-# Import (G3): what GET /v1/sounds/:id?for=godot adds to a search fixture, by
-# fixture id. mix as Godot gets it (gain_db in whole dB), loop as in format C2.
+# Import: what GET /v1/sounds/:id?for=godot adds to a search fixture, by
+# fixture id. mix as Godot gets it (gain_db in whole dB), loop as the API sends it.
 IMPORT_DETAILS: dict[str, dict] = {
     "cmwx9eplk00em08jpj1lh18wc": {  # Coins Pickup: a one-shot with variations
         "mix": {"role": "effect", "gain_db": -4},
@@ -160,7 +160,7 @@ IMPORT_DETAILS: dict[str, dict] = {
         "loop": {"seamless": True, "start_s": 0.25, "end_s": 1.75},
     },
 }
-# The license file header the API sends (LICENSE_FILE_HEADER in serialize.ts).
+# The license file header the API sends.
 LICENSE_FILE_HEADER = "\n".join(
     [
         "Sounds from Soundza — https://soundza.com",
@@ -177,7 +177,7 @@ LIMITED_ID = "limited"
 # The generated WAVs: one-shots are short, music and ambience 2 s.
 WAV_RATE = 22050
 
-# Removed sounds (G7): Forest Birdsong, from the search fixtures, and one that
+# Removed sounds: Forest Birdsong, from the search fixtures, and one that
 # isn't in any test project.
 REMOVALS = [
     {"id": "cmw7s360ii4nd3k00icvkfc8y", "removed_at": "2026-12-05T10:00:00.000Z"},
@@ -286,7 +286,7 @@ class Handler(BaseHTTPRequestHandler):
         )
 
     def _is_guest(self, scenario: str) -> bool:
-        """Format C1: the plugin's header and no key, while guest access is on."""
+        """A guest: the plugin's header and no key, while guest access is on."""
         return (
             scenario == "guest"
             and not self.headers.get("Authorization")
@@ -294,9 +294,9 @@ class Handler(BaseHTTPRequestHandler):
         )
 
     def _search(self, scenario: str, query: dict[str, list[str]]) -> None:
-        """GET /v1/sounds/search, shaped like rest-handlers.ts handleSearch.
+        """GET /v1/sounds/search, shaped like the API's.
 
-        Scenarios: "guest" serves format C1 (previews, every page, the guest
+        Scenarios: "guest" serves guests (previews, every page, the guest
         block) to the plugin without a key; "keyless" serves today's keyless
         answer (no previews, three pages, then 401). A key gets the signed-in
         shape in either. Queries that trigger a state: "nothing" (no results),
@@ -306,7 +306,7 @@ class Handler(BaseHTTPRequestHandler):
         Result ids carry the query and the order depends on it, so results of
         one search can't pass for another's. With a q, a type filter that
         matches nothing is dropped and listed in relaxed_filters, as the API
-        does for style and type (src/lib/search/engine.ts).
+        does for style and type.
         """
         q = query.get("q", [""])[0]
         last["search"] = {k: v[0] for k, v in query.items()}
@@ -424,7 +424,7 @@ class Handler(BaseHTTPRequestHandler):
 
     def _sound(self, scenario: str, sound_id: str, query: dict[str, list[str]]) -> None:
         """GET /v1/sounds/:id: the fixture plus IMPORT_DETAILS. With a key, or as a
-        guest (format C1, S3), it has mix and optional_license_file; variations.items
+        guest, it has mix and optional_license_file; variations.items
         need a key."""
         fixture = self._fixture(sound_id)
         if fixture is None:
@@ -455,7 +455,7 @@ class Handler(BaseHTTPRequestHandler):
         return self._json(200, out)
 
     def _file(self, scenario: str, sound_id: str, query: dict[str, list[str]]) -> None:
-        """GET /v1/sounds/:id/file: a 302 to a signed link on another host (format C4)."""
+        """GET /v1/sounds/:id/file: a 302 to a signed link on another host."""
         last.setdefault("file_queries", []).append({"id": sound_id} | {k: v[0] for k, v in query.items()})  # type: ignore[union-attr]
         last["file_headers"] = {k.lower(): v for k, v in self.headers.items()}
         keyed = bool(self.headers.get("Authorization"))
@@ -481,7 +481,7 @@ class Handler(BaseHTTPRequestHandler):
         return self._send(200, sine_wav(2.0 if long else 0.3), "audio/wav")
 
     def _feedback(self, scenario: str, body: object) -> None:
-        """POST /v1/feedback: checks the body as feedbackInput in feedback.ts does."""
+        """POST /v1/feedback: checks the body as the API does."""
         last["feedback"] = body
         valid = (
             isinstance(body, dict)
@@ -553,7 +553,7 @@ class Handler(BaseHTTPRequestHandler):
         return self._json(200, out)
 
     def _device_start(self, body: object) -> None:
-        """POST /v1/auth/device: the fields handleDeviceStart answers with."""
+        """POST /v1/auth/device: the fields the API answers with."""
         body = body if isinstance(body, dict) else {}
         last["device_start"] = body
         last["device_start_headers"] = {k.lower(): v for k, v in self.headers.items()}
@@ -581,7 +581,7 @@ class Handler(BaseHTTPRequestHandler):
         )
 
     def _device_token(self, body: object) -> None:
-        """POST /v1/auth/token: one poll, with handleDeviceToken's OAuth errors."""
+        """POST /v1/auth/token: one poll, with the API's OAuth errors."""
         code = body.get("device_code") if isinstance(body, dict) else None
         polls = last.setdefault("polls", [])
         assert isinstance(polls, list)
@@ -625,7 +625,7 @@ class Handler(BaseHTTPRequestHandler):
         )
 
     def _oauth(self, error: str, description: str, **extra: object) -> None:
-        """An RFC 6749 §5.2 error, as oauthError() in device-sign-in.ts sends it."""
+        """An RFC 6749 §5.2 error, as the API sends it."""
         return self._json(400, {"error": error, "error_description": description, **extra})
 
     def _redirect(self, location: str) -> None:

@@ -1,7 +1,7 @@
 @tool
 extends Node
-## Credits and removals (G7): the "In project" window (it was "Credits"
-## until docs/godot-plugin-ux.md renamed it: it lists what's in the project),
+## Credits and removals: the "In project" window (it was "Credits"
+## until it was renamed: it lists what's in the project),
 ## its ways in, and the daily removals check.
 ##
 ## - "Sounds in this project" in the ⋯ of the dock and the Sounds tab
@@ -20,7 +20,7 @@ const CreditsView := preload("credits_view.gd")
 const Records := preload("../../import/records.gd")
 
 const MENU_ITEM := "soundza sounds in this project…"
-## Command palette entry, next to G4's "Soundza: Find a sound".
+## Command palette entry, next to "Soundza: Find a sound".
 const COMMAND_KEY := "soundza/credits"
 const COMMAND_NAME := "soundza: Sounds in this project"
 const STATE_FILE := "soundza_removals.json"

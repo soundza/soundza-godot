@@ -1,14 +1,14 @@
 @tool
 extends Node
-## Sign-in (G5): the panel, the device flow, sign-out, and carrying on with
+## Sign-in: the panel, the device flow, sign-out, and carrying on with
 ## whatever a guest limit stopped.
 ##
 ## plugin.gd adds one of these and hands it to the parts that need it.
 ##
-## ## The retry hook, for import (G3), generate (G6) and anything else
+## ## The retry hook, for import, generate and anything else
 ##
 ## When a guest reaches what a guest gets, the client emits `guest_limit` and
-## this opens the sign-up pop-up by itself (plan §3.3: "Sign up free to keep
+## this opens the sign-up pop-up by itself ("Sign up free to keep
 ## adding sounds"; Sign up free and Sign in both start the same browser flow).
 ## To have the blocked action carry on once the person is in, register it right
 ## after you get the guest_limit response:
@@ -46,6 +46,7 @@ const Settings := preload("../../settings.gd")
 const DeviceFlow := preload("device_flow.gd")
 const SignInPanel := preload("sign_in_panel.gd")
 const Words := preload("../words.gd")
+const Links := preload("../../links.gd")
 
 const SIGNED_IN_TEXT := "You're signed in."
 
@@ -54,7 +55,7 @@ const KEYS_PAGE := "https://soundza.com/developers/keys"
 
 var panel: SignInPanel
 ## Opens a link in the browser. The tests replace it.
-var open_url := func(url: String) -> void: OS.shell_open(url)
+var open_url := func(url: String) -> void: Links.open(url)
 ## Passed to each DeviceFlow as its `wait`, when set. The tests replace it.
 var flow_wait := Callable()
 ## The flow in progress, or null.
@@ -99,7 +100,7 @@ func open(reason := "") -> void:
 		panel.popup_centered()
 
 
-## Opens the sign-up pop-up (plan §3.3). `heading` is Words.sign_up_title().
+## Opens the sign-up pop-up. `heading` is Words.sign_up_title().
 func open_sign_up(heading := Words.SIGN_UP_TITLE) -> void:
 	if flow == null:
 		panel.show_sign_up(heading, _resume_text())

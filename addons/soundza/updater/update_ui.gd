@@ -13,11 +13,12 @@ extends Node
 ## on reads it and says what happened, suggesting a restart when scripts
 ## changed (the editor keeps the old ones loaded until then).
 
-## The plugin came back on after an update (G10b's dock shows "Updated to …").
+## The plugin came back on after an update (the dock shows "Updated to …").
 signal result_shown(version: String, scripts_changed: bool)
 
 const Updater := preload("updater.gd")
 const Config := preload("../config.gd")
+const Links := preload("../links.gd")
 
 const PLUGIN_NAME := "soundza"
 ## The only folder the updater replaces.
@@ -73,7 +74,7 @@ func _ready() -> void:
 	_download_button.visible = false
 	_dialog.custom_action.connect(func(action: StringName) -> void:
 		if action == &"download_page":
-			OS.shell_open(_config.download_page()))
+			Links.open(_config.download_page()))
 	EditorInterface.get_base_control().add_child(_dialog)
 	_show_last_result.call_deferred()
 

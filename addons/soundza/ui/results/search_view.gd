@@ -10,20 +10,20 @@ extends VBoxContainer
 ##   empty     nothing found: Generate it, and Tell us what was missing
 ##   offline   Soundza couldn't be reached
 ##   error     any other failure, with its message
-## A guest who hits a limit (format C1) gets a bar above the body, from any
-## request the plugin makes, and `guest_limit` is emitted for sign-in (G5).
+## A guest who hits a limit gets a bar above the body, from any
+## request the plugin makes, and `guest_limit` is emitted for sign-in.
 
-## A guest hit a guest limit (HTTP 429 guest_limit, format C1).
+## A guest hit a guest limit (HTTP 429 guest_limit).
 signal guest_limit(response: Client.Response)
 ## Something asked for sign-in. `fallback_url` is where to send the person if
 ## there's no sign-in panel yet: a sound's page, where they can listen.
 signal sign_in_requested(fallback_url: String)
-## "Generate it" was pressed on the no-results state (G6 wires it up).
+## "Generate it" was pressed on the no-results state (Generate wires it up).
 signal generate_requested(query: String)
 ## A row was selected: by a click or the keyboard (`by_user`), or the first
 ## row of new results in the column and strip shapes.
 signal row_selected(row: ResultRow, by_user: bool)
-## The "Make … with AI" row under the results was pressed (G10b's dock).
+## The "Make … with AI" row under the results was pressed (the dock).
 signal make_requested(query: String)
 ## A search for words found nothing (the dock opens Make with AI with them).
 signal no_results(query: String)
@@ -42,6 +42,7 @@ const RowActions := preload("row_actions.gd")
 const Words := preload("../words.gd")
 const Paths := preload("../../import/paths.gd")
 const Records := preload("../../import/records.gd")
+const Links := preload("../../links.gd")
 
 const PER_PAGE := 20
 const EXAMPLE_SEARCHES: Array[String] = ["coin pickup", "forest ambience", "boss music"]
@@ -59,7 +60,7 @@ const LOAD_MORE_MARGIN := 300.0
 
 var state := "welcome"
 ## The `source` sent with searches that don't name one: "" in the Sounds tab,
-## "dock" in G10's dock.
+## "dock" in the dock.
 var default_source := ""
 ## Filters every search here sends, whose dropdowns are hidden: the dock's
 ## Music tab is {"type": "music"}.
@@ -129,12 +130,12 @@ var _page := 0
 var _has_more := false
 var _loading_more := false
 var _more_failed := false
-## The last page came from a keyless search, which stops early (format C1).
+## The last page came from a keyless search, which stops early.
 var _keyless := false
 var _total := 0
 ## sound id -> ResultRow
 var _rows := {}
-## The compact layout (G10's dock, see set_compact()).
+## The compact layout (the dock, see set_compact()).
 var _compact := false
 var _primary_ids: Array = []
 var _selected_row: ResultRow
@@ -240,7 +241,7 @@ func _init(config: Config, client: Client, preview: Preview, row_actions: RowAct
 
 ## Searches for `text` with the chosen filters. With no text and no filters,
 ## goes back to the welcome state. `source`: where in the editor it started
-## (G4's entry points), sent with the request; "" for a search typed here.
+## (the editor hooks' entry points), sent with the request; "" for a search typed here.
 ## A search the person sent: Enter, the Search button, or another part of
 ## the editor (the Inspector button, the command palette). If it finds
 ## nothing, no_results is emitted.
@@ -293,8 +294,8 @@ func query_text() -> String:
 	return _query.text
 
 
-## Puts the cursor in the search field with its text selected (G4's palette
-## "Find a sound").
+## Puts the cursor in the search field with its text selected (the command
+## palette's "Find a sound").
 func focus_search() -> void:
 	if _query.is_visible_in_tree():
 		_query.grab_focus.call_deferred()
@@ -367,7 +368,7 @@ func missing_status() -> String:
 	return _missing_status.text
 
 
-## Nothing counts down (plan §3.3, S3b): the API no longer sends what a guest
+## Nothing counts down: the API no longer sends what a guest
 ## has left, and the tab's footer says what a free account gets instead. Kept
 ## as a hook that hides the old guest line.
 func set_guest_remaining(_guest_block: Variant) -> void:
@@ -402,7 +403,7 @@ func _load_page(page: int, generation: int) -> void:
 		if page == 1:
 			_show_failure(response)
 		elif response.error_code == "key_required":
-			# A keyless search past its last page (format C1): no more pages.
+			# A keyless search past its last page: no more pages.
 			_has_more = false
 			_keyless = true
 		else:
@@ -547,7 +548,7 @@ func _on_config_changed() -> void:
 	_sync_make_row()
 
 
-## The sign-up pop-up (G5) says what happened; nothing shows here.
+## The sign-up pop-up says what happened; nothing shows here.
 func _on_guest_limit(response: Client.Response) -> void:
 	guest_limit.emit(response)
 
@@ -864,7 +865,7 @@ func set_examples(examples: Array) -> void:
 
 ## Example buttons trim only when stacked (column shape), where each gets the
 ## full width. A Button that clips or trims has no minimum width, so side by
-## side in the centered row they shrank to empty pills (#1114).
+## side in the centered row they shrank to empty pills.
 func _fit_examples() -> void:
 	var stacked := _examples_box.vertical
 	for child in _examples_box.get_children():
@@ -1072,7 +1073,7 @@ func _apply_theme() -> void:
 		_make_row.queue_redraw()
 
 
-# --- shapes (G10's dock, docs/godot-plugin-ux.md "One panel, three shapes") ---
+# --- shapes: one panel, three shapes ---
 
 ## FULL (the Sounds tab), COLUMN (a narrow dock) or STRIP (a wide, short
 ## panel). Column and strip hide the Search button (searches run as you
@@ -1144,7 +1145,7 @@ func shape() -> String:
 	return _shape
 
 
-## The column shape on or off (G10's first dock): set_shape(COLUMN or FULL).
+## The column shape on or off (the dock): set_shape(COLUMN or FULL).
 func set_compact(on: bool, primary_ids: Array = []) -> void:
 	set_shape(ResultRow.COLUMN if on else ResultRow.FULL, primary_ids)
 
@@ -1590,7 +1591,7 @@ func _on_extra(id: String, sound: Dictionary) -> void:
 			if not file.is_empty() and Engine.is_editor_hint():
 				EditorInterface.get_file_system_dock().navigate_to_path(file)
 		"open_page":
-			OS.shell_open(String(sound.url))
+			Links.open(String(sound.url))
 
 
 ## "Jump Soft 3" -> "jump soft": a title's words, without a take number.
@@ -1602,7 +1603,7 @@ static func similar_query(title: String) -> String:
 	return " ".join(words)
 
 
-## The sound's file in this project (from .soundza.json, G3), or "".
+## The sound's file in this project (from .soundza.json), or "".
 static func file_in_project(sound: Dictionary) -> String:
 	var id := Preview.id_of(sound)
 	if id.is_empty():
@@ -1623,7 +1624,7 @@ static func _count_of(count: int, noun: String) -> String:
 	return "%d %s%s" % [count, noun, "" if count == 1 else "s"]
 
 
-## Hook for G3/G4 (C5, editor/notify.gd): shows `line` (one line of text and
+## Hook for import and the editor hooks (editor/notify.gd): shows `line` (one line of text and
 ## buttons) under the filters, in place of the one shown before. Not at the
 ## foot: editor toasts cover that corner. Import confirmations on Godot 4.3
 ## and the first-run line use it.

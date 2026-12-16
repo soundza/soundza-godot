@@ -1,7 +1,7 @@
 @tool
 extends EditorPlugin
 ## Test only. tests/run.sh starts a headless editor with this plugin enabled,
-## against the mock's "guest" scenario. It checks the Soundza dock (G10):
+## against the mock's "guest" scenario. It checks the Soundza dock:
 ## - it's added below the Inspector (an EditorDock that can go anywhere on
 ##   4.6+, a classic dock on 4.3), and removed with the plugin, twice;
 ## - its layout follows its width (compact below 400 px, wide above 440 px)
@@ -16,7 +16,7 @@ extends EditorPlugin
 ##   visible, in the tab while the tab is the main screen, and in the tab
 ##   when the dock is off;
 ## - Show in dock and Open in Sounds tab carry the search over;
-## - G10b: Make with AI runs on G6's generator; the tab follows the
+## - Make with AI runs on the generator; the tab follows the
 ##   selection (the scene root or a Music node opens Music); the ⋯ menu's
 ##   Sounds in this project opens the credits; each view's search comes back
 ##   from the project's editor metadata;
@@ -345,7 +345,7 @@ func _check_moving_search(screen: Control, dock: Node) -> void:
 	await _check_g10b(screen, dock)
 
 
-## G10b in the editor: Make with AI on G6's generator, the tab following the
+## In the editor: Make with AI on the generator, the tab following the
 ## selection, the ⋯ menu's credits, remembered state and the preview volume.
 func _check_g10b(screen: Control, dock: Node) -> void:
 	var panel: Control = dock.panel()

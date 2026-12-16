@@ -1,5 +1,5 @@
 extends RefCounted
-## Dock shapes and chrome (G10b), run from tests/run.gd with its helpers and
+## Dock shapes and chrome, run from tests/run.gd with its helpers and
 ## the mock API: the column, strip and full shapes at given sizes, the
 ## Sounds · Music · Ambience · Make with AI tabs, the keyboard, remembered state, the ⋯
 ## menus and the update or notice line. The editor side (where the dock goes,
@@ -248,7 +248,7 @@ func _test_tabs() -> void:
 	t._check(last.get("search", {}).get("type") == "music", "and sends type=music (%s)" % last.get("search", {}))
 	t._check(panel.context() == "sounds", "the footer's context is sounds while searching")
 
-	# Make with AI starts from the search (G6): from Music, as a loop.
+	# Make with AI starts from the search: from Music, as a loop.
 	panel.show_tab(DockPanel.MAKE)
 	t._check(panel.make_panel().prompt_text() == "forest" and panel.make_panel().kind == MakePanel.LOOP, "the Make with AI tab fills its prompt from the search, as a loop from Music (%s, %s)" % [panel.make_panel().prompt_text(), panel.make_panel().kind])
 	panel.show_tab(DockPanel.MUSIC)

@@ -3,7 +3,7 @@ extends Node
 ## Plays sound previews in the editor, one at a time.
 ##
 ## The MP3 at a result's preview_files[0].link is fetched through the API
-## client with no headers (format C4) and played from memory with
+## client with no headers and played from memory with
 ## AudioStreamMP3 on a player that lives in the editor UI, never in the scene
 ## being edited. Nothing is written to disk. Only one fetch runs at a time:
 ## stopping, or playing another, cancels it and frees its HTTP slot. The last
@@ -29,7 +29,7 @@ var _token := 0
 ## The fetch in flight, cancelled by stop() and by the next play().
 var _job: Client.FetchJob
 ## What started the current preview (a search view), or null. The Sounds tab
-## only stops previews it started when it's hidden (G10's dock keeps playing).
+## only stops previews it started when it's hidden (the dock keeps playing).
 var _origin: WeakRef
 ## sound id -> AudioStreamMP3, oldest first.
 var _cache := {}
@@ -48,7 +48,7 @@ func _init(client: Client) -> void:
 
 
 ## The first preview link of a result, or "" when it has none (keyless
-## results today, see docs/godot-plugin-workplan.md C1).
+## results).
 static func preview_link(sound: Dictionary) -> String:
 	var files: Variant = sound.get("preview_files")
 	if files is Array and not files.is_empty() and files[0] is Dictionary and files[0].get("link") is String:

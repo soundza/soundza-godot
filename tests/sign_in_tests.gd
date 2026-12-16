@@ -1,9 +1,10 @@
 extends RefCounted
-## Sign-in tests (G5), run from tests/run.gd with its helpers and the mock API.
+## Sign-in tests, run from tests/run.gd with its helpers and the mock API.
 
 const Settings := preload("res://addons/soundza/settings.gd")
 const Client := preload("res://addons/soundza/api/client.gd")
 const DeviceFlow := preload("res://addons/soundza/ui/sign_in/device_flow.gd")
+const Links := preload("res://addons/soundza/links.gd")
 const SignIn := preload("res://addons/soundza/ui/sign_in/sign_in.gd")
 const AccountBar := preload("res://addons/soundza/ui/sign_in/account_bar.gd")
 const Words := preload("res://addons/soundza/ui/words.gd")
@@ -42,10 +43,32 @@ func run() -> void:
 func _test_safe_urls() -> void:
 	t._section("sign-in: which links open in the browser")
 	for url in ["https://soundza.com/activate?code=X", "HTTPS://soundza.com/activate", "http://localhost:8787/activate", "http://127.0.0.1/activate", "http://[::1]:8787/activate", "HTTP://LOCALHOST/activate"]:
-		t._check(DeviceFlow.is_safe_url(url), "%s opens" % url)
+		t._check(Links.is_safe_url(url), "%s opens" % url)
 	for url in ["http://soundza.com/activate", "file:///tmp/x.exe", "javascript:alert(1)", "http://localhost.evil.com/x", "http://localhost.evil.com", "soundza://x",
 			"http://localhost:x@evil.com/", "http://127.0.0.1:x@evil.com/", "https://", "https:///x", "https://soundza.com@evil.com", "https://soundza.com:x/", "http://localhost\\@evil.com/"]:
-		t._check(not DeviceFlow.is_safe_url(url), "%s doesn't" % url)
+		t._check(not Links.is_safe_url(url), "%s doesn't" % url)
+		# Every non-constant link (notices, updates, sound pages, credits) opens
+		# through Links.open(), which refuses these without calling the OS.
+		t._check(not Links.open(url), "Links.open() refuses %s" % url)
+	# Only links.gd calls OS.shell_open with a link that isn't a constant.
+	var direct := _shell_open_calls("res://addons/soundza")
+	t._check(direct == ["res://addons/soundza/dock/dock_panel.gd: OS.shell_open(ACCOUNT_PAGE)", "res://addons/soundza/links.gd: OS.shell_open(url)"], "every other link opens through Links.open() (%s)" % ", ".join(direct))
+
+
+## Lines that call OS.shell_open in the .gd files under `dir`, as "path: line".
+func _shell_open_calls(dir: String) -> Array[String]:
+	var out: Array[String] = []
+	for name in DirAccess.get_files_at(dir):
+		if name.ends_with(".gd"):
+			var path := dir.path_join(name)
+			for line in FileAccess.get_file_as_string(path).split("\n"):
+				var code := line.strip_edges()
+				if code.contains("OS.shell_open(") and not code.begins_with("#"):
+					out.append("%s: %s" % [path, code])
+	for sub in DirAccess.get_directories_at(dir):
+		out.append_array(_shell_open_calls(dir.path_join(sub)))
+	out.sort()
+	return out
 
 
 func _test_oauth_errors() -> void:
@@ -84,7 +107,7 @@ func _test_key_settings() -> void:
 
 
 func _test_client_name() -> void:
-	t._section("sign-in: client name (format C3)")
+	t._section("sign-in: client name")
 	t._check(DeviceFlow.client_name("Sam's  MacBook") == "Godot plugin on Sam's MacBook", "\"Godot plugin on <machine>\" (%s)" % DeviceFlow.client_name("Sam's  MacBook"))
 	t._check(DeviceFlow.client_name("x".repeat(300)).length() == 100, "cut to the 100 characters the server keeps")
 	t._check(DeviceFlow.client_name("").begins_with("Godot plugin on ") and DeviceFlow.client_name("").length() > 16, "no machine name falls back to the OS name")
@@ -342,7 +365,7 @@ func _test_guest_limit_retry() -> void:
 	var sign_in := _sign_in(client, settings)
 	var path := "user://soundza_tests/blocked_import.wav"
 	var done := []
-	# Stands in for G3's Add: it registers itself to run again after sign-in.
+	# Stands in for Add: it registers itself to run again after sign-in.
 	# (Lambdas capture locals by value, so it finds itself through an array.)
 	var import_sound := []
 	import_sound.append(func() -> bool:

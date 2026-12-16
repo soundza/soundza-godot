@@ -9,7 +9,7 @@ extends EditorPlugin
 ## - a sound with Use on, then undoes and redoes it;
 ## and checks each plays, the license file and .soundza.json, and that an
 ## open script editor tab shows the new .soundza.json. Then the UX follow-ups
-## (docs/godot-plugin-ux.md): the audio folder, Replace on, Use on
+## : the audio folder, Replace on, Use on
 ## several nodes, undo names, toasts (4.4+) or a line (4.3) with Undo, no
 ## FileSystem jump, and one scan per batch. Quits with 0 or 1.
 ## With SOUNDZA_SCREENSHOT set (and a real display) it also saves a PNG of the
@@ -100,7 +100,7 @@ func _run() -> void:
 	await screen.search("coin")
 	var coins: Dictionary = _row(screen, "Coins Pickup").sound
 	var labels: Array = screen.row_actions.for_sound(coins).map(func(action: Dictionary) -> String: return action.label)
-	# G6 adds Make variations after them while features.vary is on.
+	# Generate adds Make variations after them while features.vary is on.
 	_check(labels == ["Added", "Add set (4 takes)", "Use set on JumpSound", "Use just this one on JumpSound", "Make variations"], "signed in with a player selected: Add (still Added from before), Add set, Use set on <node>, then the single sound (%s)" % [labels])
 	var coins_row: Control = _row(screen, "Coins Pickup")
 	if coins_row != null:
@@ -164,7 +164,7 @@ func _run() -> void:
 	_check_records()
 	var last := await _mock_last(screen)
 	var headers: Dictionary = last.get("storage_headers", {})
-	_check(not headers.is_empty() and not headers.has("authorization") and not headers.has("x-soundza-client"), "the signed storage links got none of our headers (C4)")
+	_check(not headers.is_empty() and not headers.has("authorization") and not headers.has("x-soundza-client"), "the signed storage links got none of our headers")
 	await _check_use_on_rows(screen, importer, player)
 	_check_folder_answers()
 	_quit()

@@ -1,26 +1,24 @@
-"""Generation routes for the Generate tests (G6), served by mock_api.py. Shapes
-follow src/server/public-api/: generations.ts (serializeGeneration,
-describeRefusal), music-generations.ts (serializeMusicGeneration,
-describeMusicRefusal), variations.ts (variationInput) and godot-guest.ts
-(guestLimitResponse, musicLimitHit).
+"""Generation routes for the Generate tests, served by mock_api.py. Shapes
+follow the API's answers for sound and music generations, variations and
+guest limits.
 
-  POST /<scenario>/v1/generations     starts a sound job (generationInput); wait
+  POST /<scenario>/v1/generations     starts a sound job; wait
                                       false answers 202 queued, wait true 200 done
   GET  /<scenario>/v1/generations/<id> one poll: running for the job's pending polls,
                                       then succeeded with its takes (or failed)
-  POST /<scenario>/v1/music           starts a music job (musicGenerationInput):
+  POST /<scenario>/v1/music           starts a music job:
                                       202 queued, polled at GET /music/<id>
   GET  /<scenario>/v1/music/<id>      running, then a Stable `loop` or Lyria `track`
-                                      with url, ogg_url and preview_url (format C2)
-  POST /<scenario>/v1/variations      a variation job (variationInput), key only; the
+                                      with url, ogg_url and preview_url
+  POST /<scenario>/v1/variations      a variation job, key only; the
                                       "novary" scenario answers 404 as the API does
                                       while variations are off
-  GET  /g/<take id>[?format=mp3|ogg]  a take's file, on another host (PUBLIC_SITE_URL
-                                      in the API): a sine WAV, the preview MP3 or
+  GET  /g/<take id>[?format=mp3|ogg]  a take's file, on another host (the public site):
+                                      a sine WAV, the preview MP3 or
                                       fixtures/loop.ogg. Records its headers, which
-                                      must be none of ours (format C4)
+                                      must be none of ours
 
-Who may generate, as the API decides: a key, or a guest (format C1: the
+Who may generate, as the API decides: a key, or a guest (the
 "guest" scenario, the plugin's header and no key) for sounds and Stable
 music. Anyone else gets 401 missing_key, a guest asking for Lyria 401
 key_required.
@@ -54,7 +52,7 @@ NO_CLEAN_TAKES = "None of the takes came out clean. Try rewording the prompt."
 GENERATION_KEYS = {"prompt", "duration_seconds", "takes", "seed", "wait", "for"}
 MUSIC_KEYS = {"description", "model", "looping", "duration_seconds", "bpm", "game", "scene", "mood", "use_case"}
 VARIATION_KEYS = {"sound_id", "take_id", "spread", "takes", "prompt", "seed", "wait"}
-# The API's own guest-limit messages (describeRefusal, musicLimitHit).
+# The API's own guest-limit messages.
 GUEST_SOUND_LIMIT = "Without an account you can make 1 sound with AI. Sign in for free to make 250 a week."
 GUEST_MUSIC_LIMIT = "Without an account you can make 1 sound with AI. Sign in for free to make 15 music loops a week."
 
@@ -100,7 +98,7 @@ def serve_take(handler: Any, take_id: str, query: dict[str, list[str]]) -> None:
 # --- starting ---------------------------------------------------------------
 
 
-# Sound ids whose variations are refused the way variations.ts refuses them.
+# Sound ids whose variations are refused the way the API refuses them.
 VARY_REFUSALS = {
     "vary-other-account": (422, "unsupported_source", "That sound isn't available for variations. Try another sound."),
     "vary-too-long": (422, "unsupported_source", "That sound is 14.2 seconds long. Variations are for one-shots up to 10 seconds (footsteps, hits, grunts, swings, stingers)."),
@@ -126,7 +124,7 @@ def _start(handler: Any, scenario: str, kind: str, body: object) -> None:
         return handler._json(400, {"error": {"code": "invalid_request", "message": error}})
     assert isinstance(body, dict)
     if kind == "variation" and str(body.get("sound_id", "")) in VARY_REFUSALS:
-        # resolveVariationSource's refusals, before any job exists.
+        # The API's refusals for a variation's source, before any job exists.
         status, code, message = VARY_REFUSALS[str(body["sound_id"])]
         return handler._json(status, {"error": {"code": code, "message": message}})
     text = str(body.get("prompt") or body.get("description") or "")
@@ -147,7 +145,7 @@ def _start(handler: Any, scenario: str, kind: str, body: object) -> None:
         if kind == "music":
             message = "This account is already generating music, one at a time. Try again in a few seconds, once it has finished."
             return _answer(handler, guest, 429, {"error": {"code": "generation_in_progress", "message": message}})
-        # Sounds and variations name the running job (describeRefusal's details).
+        # Sounds and variations name the running job (in the refusal's details).
         running = f"gen{len(jobs) + 1}"
         jobs[running] = {"kind": kind, "body": {}, "pending": 1, "polls": 0, "guest": guest, "prompt": "earlier laser"}
         message = "This account is already generating a sound, one at a time. Try again in a few seconds, once it has finished."
@@ -319,7 +317,7 @@ def _job(handler: Any, job_id: str) -> dict[str, Any]:
 
 
 def _answer(handler: Any, guest: bool, status: int, body: dict[str, Any]) -> None:
-    """Every answer to a guest carries what it has left (withGuestRemaining)."""
+    """Every answer to a guest carries what it has left."""
     if guest:
         body = body | GUEST
     handler._send(status, json.dumps(body).encode())

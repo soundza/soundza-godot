@@ -37,7 +37,7 @@ func _run() -> void:
 	OS.set_environment("SOUNDZA_BASE_URL", "%s/guest/v1" % OS.get_environment("SOUNDZA_MOCK_URL"))
 	settings.set_setting("soundza/api_key", "")
 	# Start from no removals state: an earlier editor check in the same copy
-	# (G4's) ran the daily check already.
+	# (the editor hooks') ran the daily check already.
 	var state := EditorInterface.get_editor_paths().get_project_settings_dir().path_join("soundza_removals.json")
 	if FileAccess.file_exists(state):
 		DirAccess.remove_absolute(state)
@@ -100,7 +100,7 @@ func _run() -> void:
 	_quit()
 
 
-## Five sounds, as import (G3) records them, with real WAVs so the editor
+## Five sounds, as import records them, with real WAVs so the editor
 ## imports them cleanly.
 func _write_project() -> void:
 	var sounds := []

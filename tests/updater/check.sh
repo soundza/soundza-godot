@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# The updater tests (G8), called by tests/run.sh for each Godot binary, after
+# The updater tests, called by tests/run.sh for each Godot binary, after
 # its own checks, in the same throwaway project copy and with the mock running:
 #
 #   tests/updater/check.sh <godot> <project copy> <log dir> <ignored-noise regex>
@@ -49,6 +49,10 @@ if grep -E "SCRIPT ERROR|Parse Error|^ERROR" "$work/updater.log" > /dev/null; th
 fi
 
 echo "--- editor: update the plugin from 1.0.0 to 1.0.1"
+# The mock's release is always 1.0.1, so the copy starts as 1.0.0 whatever
+# version plugin.cfg is at.
+cfg="$project/addons/soundza/plugin.cfg"
+sed -E 's/^version="[^"]*"$/version="1.0.0"/' "$cfg" > "$work/plugin.cfg" && mv "$work/plugin.cfg" "$cfg"
 sed -i.bak 's#res://tests/editor_check/plugin.cfg#res://tests/updater/editor_check/plugin.cfg#' "$project/project.godot"
 timeout 300 "$godot" --headless --editor --path "$project" > "$work/update-editor.log" 2>&1 || failed=1
 grep -vE '^\S*\[ *[0-9]+% \]|^\S*\[ DONE \]|^\s*$|^.\[0m$' "$work/update-editor.log" || true

@@ -1,7 +1,6 @@
 @tool
 extends VBoxContainer
-## The soundza panel (G10, G10b; docs/godot-plugin-ux.md "Where Soundza
-## lives", "One panel, three shapes", "What goes where"). The same panel is
+## The soundza panel. The same panel is
 ## the dock and the Sounds tab (ui/main_screen.gd): the tab is this panel
 ## with more room, plus the soundza mark in its header (`show_brand`).
 ##
@@ -33,7 +32,7 @@ signal show_in_dock_requested
 signal sign_in_requested(fallback_url: String)
 ## The shape changed (COLUMN, STRIP or FULL).
 signal shape_changed(shape: String)
-## Compact (the column shape) or not changed. Kept for G10's callers.
+## Compact (the column shape) or not changed. Kept for older callers.
 signal layout_changed(compact: bool)
 ## A ⋯ item that the dock (dock.gd) carries out: "credits", "sign_out".
 signal menu_action(action: String)
@@ -54,6 +53,7 @@ const ResultRow := preload("../ui/results/result_row.gd")
 const MakePanel := preload("make_panel.gd")
 const Brand := preload("../ui/brand.gd")
 const ProgressLine := preload("../ui/results/progress_line.gd")
+const Links := preload("../links.gd")
 
 const COLUMN := ResultRow.COLUMN
 const STRIP := ResultRow.STRIP
@@ -391,7 +391,7 @@ func tab_button(tab: String) -> Button:
 	return _tab_buttons.get(tab)
 
 
-## Where the person is, for the footer (S3b): "sounds", "make" (a sound
+## Where the person is, for the footer: "sounds", "make" (a sound
 ## effect on Make with AI) or "music" (a loop or full track).
 func context() -> String:
 	if _tab == MAKE and _make != null:
@@ -399,7 +399,7 @@ func context() -> String:
 	return "sounds"
 
 
-## Puts a control at the foot of the dock, under every tab (S3b's account
+## Puts a control at the foot of the dock, under every tab (the account
 ## line). One at a time: a new one replaces the old.
 func set_footer(control: Control) -> void:
 	for child in _footer.get_children():
@@ -565,7 +565,7 @@ func _show_tab(tab: String) -> void:
 		tab = SOUNDS
 	var changed := tab != _tab
 	if tab == MAKE and changed and _make != null:
-		# Make with AI starts from the search the person just made (G6).
+		# Make with AI starts from the search the person just made.
 		var from := current_view()
 		if from != null:
 			_make.prefill(from.query_text(), _tab == MUSIC)
@@ -678,7 +678,7 @@ func _render() -> void:
 
 ## Pins the selected player's current sound at the top of the search tabs:
 ## "On JumpSound now: Coin Pickup", with play, to compare against the
-## results (docs/godot-plugin-ux.md, Working alongside the person). A null
+## results. A null
 ## `stream` takes it away.
 func set_pinned(node_name: String, title: String, stream: AudioStream) -> void:
 	var id := "on_node:%d:%d" % [hash(node_name), stream.get_instance_id()] if stream != null else ""
@@ -776,7 +776,7 @@ func start_update() -> void:
 		_watch_updater()
 	else:
 		var url := _config.update_url()
-		OS.shell_open(url if not url.is_empty() else _config.download_page())
+		Links.open(url if not url.is_empty() else _config.download_page())
 
 
 ## The updater finished and the plugin came back on (update_ui.gd's
@@ -892,7 +892,7 @@ func _render_line() -> void:
 			_line_text.text = Config.str_or_empty(notice.get("text"))
 			var link := Config.str_or_empty(notice.get("link"))
 			if not link.is_empty():
-				_line_button("Learn more", func() -> void: OS.shell_open(link), true)
+				_line_button("Learn more", func() -> void: Links.open(link), true)
 			_line_close(func() -> void: _config.dismiss_notice(Config.str_or_empty(notice.get("id"))))
 	_line_buttons.visible = _line_buttons.get_child_count() > 0
 	_line_text.visible = not _line_text.text.is_empty()

@@ -190,7 +190,6 @@ func _apply(config: Dictionary, from: String) -> void:
 	gate = _gate_for(config)
 	# What a free account gets, for the footer and the sign-up pop-up.
 	Words.set_account(config.get("account"))
-	Words.set_guest_limits(config.get("guest_limits"))
 	Words.set_making(feature("generate_sound") or feature("generate_music"))
 	changed.emit()
 

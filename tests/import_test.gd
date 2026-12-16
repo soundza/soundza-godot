@@ -1,5 +1,5 @@
 extends SceneTree
-## Import (G3) tests that need no editor: paths, loop import options, the
+## Import tests that need no editor: paths, loop import options, the
 ## license file and .soundza.json, Use on's properties, the randomizer, and
 ## downloads against the mock API. tests/run.sh runs this after run.gd; the
 ## editor side (Godot importing the files, the randomizer .tres, Use on with
@@ -91,7 +91,7 @@ func _run() -> void:
 	quit(1 if _failed > 0 else 0)
 
 
-## Records from before they lived at the project root (G3/G7 kept them in
+## Records from before they lived at the project root (older versions kept them in
 ## the audio folder) are merged in once, then removed.
 func _test_merge_legacy() -> void:
 	_section("moving old records to the project root")
@@ -151,13 +151,13 @@ func _test_paths() -> void:
 	_check(Paths.folder_for({"type": "music"}) == "music" and Paths.folder_for({"type": "ambience"}) == "ambience", "without mix, music and ambience come from type")
 	_check(Paths.folder_for({"type": "sound_effect"}) == "sfx", "and anything else is sfx/")
 	_check(Paths.bus_for({"mix": {"role": "impact"}}) == "SFX" and Paths.bus_for({"mix": {"role": "ui"}}) == "UI"
-		and Paths.bus_for({"type": "music"}) == "Music" and Paths.bus_for({"type": "ambience"}) == "Ambience", "buses match G9's names")
+		and Paths.bus_for({"type": "music"}) == "Music" and Paths.bus_for({"type": "ambience"}) == "Ambience", "buses match the audio bus names")
 	_check(Paths.audio_root("res://audio/") == "res://audio" and Paths.audio_root("sounds") == "res://sounds" and Paths.audio_root("") == "res://audio", "the audio folder setting is normalised")
 	_check(Paths.relative_to("res://", "res://audio/sfx/coin.wav") == "audio/sfx/coin.wav", "license lines name files from the project root, where the license file is")
 
 
 func _test_formats() -> void:
-	_section("which file and whether it loops (format C2)")
+	_section("which file and whether it loops")
 	var music := {"type": "music", "duration": 50.0, "file_extension": "wav"}
 	var window := {"type": "ambience", "loop": {"seamless": true, "start_s": 0.25, "end_s": 1.75}, "file_extension": "wav"}
 	_check(Paths.format_for(music, "ogg") == "ogg", "music comes as OGG by default")
@@ -166,6 +166,10 @@ func _test_formats() -> void:
 	_check(Paths.format_for({"type": "music", "duration": 400.0}, "ogg") == "", "sounds too long for an OGG copy come as listed")
 	_check(Paths.format_for({"type": "sound_effect"}, "ogg") == "", "effects come as listed")
 	_check(Paths.extension_for(music, "ogg") == "ogg" and Paths.extension_for(music, "") == "wav" and Paths.extension_for({}, "") == "wav", "the extension follows the format")
+	for ext in ["wav", "ogg", "mp3", "flac", "WAV", "Mp3", ".flac"]:
+		_check(Paths.extension_for({"file_extension": ext}, "") == ext.to_lower().trim_prefix("."), "an audio extension (%s) is kept" % ext)
+	for ext in ["exe", "gd", "tscn", "import", "zip", "wav.exe", "../x", "wav/../x", "", 7]:
+		_check(Paths.extension_for({"file_extension": ext}, "") == "wav", "anything else from the server (%s) falls back to wav" % str(ext))
 	_check(Paths.should_loop(window) and Paths.has_loop_window(window), "a loop window loops")
 	_check(Paths.should_loop({"type": "music", "loop": {"seamless": true}}), "seamless: true loops")
 	_check(not Paths.should_loop({"type": "music", "loop": {"seamless": false}}), "seamless: false doesn't")
@@ -356,7 +360,7 @@ func _test_use_on_properties() -> void:
 
 
 func _test_randomizer() -> void:
-	_section("randomizer (#980 settings)")
+	_section("randomizer (kit export settings)")
 	var streams: Array[AudioStream] = [AudioStreamWAV.new(), AudioStreamWAV.new(), AudioStreamWAV.new()]
 	var sfx := Randomizer.build(streams, true)
 	_check(sfx.streams_count == 3 and sfx.get_stream(2) == streams[2], "one stream per take")
@@ -367,7 +371,7 @@ func _test_randomizer() -> void:
 
 
 func _test_row_actions() -> void:
-	_section("row actions (G2's hook)")
+	_section("row actions hook")
 	var screen := await _screen("guest")
 	var importer := Importer.new(null, screen._config._client, screen._config._client._settings, screen)
 	root.add_child(importer)
@@ -386,7 +390,7 @@ func _test_row_actions() -> void:
 
 
 func _test_downloads() -> void:
-	_section("downloads (guest, format C1)")
+	_section("downloads (guest)")
 	var screen := await _screen("guest")
 	var importer := Importer.new(null, screen._config._client, screen._config._client._settings, screen)
 	root.add_child(importer)
@@ -398,11 +402,11 @@ func _test_downloads() -> void:
 	_check(query.get("format") == "ogg" and query.get("for") == "godot", "asked for ?format=ogg&for=godot")
 	_check(last.sound_query.get("for") == "godot", "and looked it up with ?for=godot")
 	var headers: Dictionary = last.storage_headers
-	_check(not headers.has("authorization") and not headers.has("x-soundza-client") and not headers.has("x-soundza-install"), "the signed storage link got none of our headers (C4)")
+	_check(not headers.has("authorization") and not headers.has("x-soundza-client") and not headers.has("x-soundza-install"), "the signed storage link got none of our headers")
 	_check(FileAccess.get_file_as_bytes(result.file).slice(0, 4).get_string_from_ascii() == "OggS", "the file is the OGG")
 	var cfg := ConfigFile.new()
 	_check(cfg.load(result.file + ".import") == OK and cfg.get_value("params", "loop") == true, "and its import options loop it")
-	_check(screen.search_view().guest_text() == "", "nothing counts down (S3b)")
+	_check(screen.search_view().guest_text() == "", "nothing counts down")
 
 	result = await importer.import_sound(_fixtures[FOREST])
 	_check(result.ok and result.file == AUDIO + "/ambience/forest_birdsong_ambience.wav", "a loop window comes as WAV into ambience/ (%s)" % result.file)
@@ -513,12 +517,12 @@ func _test_guest_limit() -> void:
 	var limited := {"id": "limited", "title": "Limited", "type": "sound_effect"}
 	var result: Dictionary = await importer.import_sound(limited)
 	_check(not result.ok and result.error_code == "guest_limit", "a 429 guest_limit fails the import")
-	_check(got.size() == 1 and got[0] == result.response, "and goes out through the Sounds tab's guest_limit (G2)")
+	_check(got.size() == 1 and got[0] == result.response, "and goes out through the Sounds tab's guest_limit")
 	_check(not FileAccess.file_exists(AUDIO + "/sfx/limited.wav") and not FileAccess.file_exists(AUDIO + "/sfx/limited.wav.part"), "and leaves no file behind")
 	_check(sign_in.waiting_count() == 0, "a direct import_sound() call registers nothing with sign-in")
 
 	await importer._on_add(limited, null)
-	_check(sign_in.waiting_count() == 1, "the Add button registers itself with sign-in (G5)")
+	_check(sign_in.waiting_count() == 1, "the Add button registers itself with sign-in")
 	_check(sign_in.panel.resume_text() == "Limited goes into your project as soon as you're in.", "with what will carry on (%s)" % sign_in.panel.resume_text())
 	await importer._on_add(limited, null)
 	_check(sign_in.waiting_count() == 1, "pressing Add again while blocked still waits once (id import:add:limited)")

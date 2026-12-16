@@ -1,7 +1,7 @@
 @tool
 extends RefCounted
 ## The Soundza sounds in a project, read from `.soundza.json` (written by
-## import, G3), and the plain text for a game's credits screen. Pure functions,
+## import), and the plain text for a game's credits screen. Pure functions,
 ## so the tests run them without an editor.
 
 const Records := preload("../../import/records.gd")
@@ -20,7 +20,7 @@ const SOME_AI_TAKES_LABEL := "some takes made with AI"
 ## One entry per sound still in the project, sorted by title:
 ## {id, ids, title, creator, ai, some_ai, some_ai_takes, url, files, removed_at}.
 ## `ai` and `some_ai` read the records' `ai_content` ("ai" / "some_ai", as the
-## API gives it); a record from before G7 has only the `ai` flag, which
+## API gives it); a record from an older version has only the `ai` flag, which
 ## counts as AI. A sound imported more than once takes the strongest:
 ## ai_content "ai", then "some_ai", then the old flag.
 ## `ids` holds the sound's id and its takes' ids. The same sound imported twice

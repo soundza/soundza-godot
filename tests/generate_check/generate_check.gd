@@ -49,7 +49,7 @@ func _run() -> void:
 	if screen == null or generate == null or importer == null:
 		return _quit()
 	await _wait_for_config(screen)
-	# G4's command palette: Generate a sound and Generate music.
+	# The command palette: Generate a sound and Generate music.
 	_check(generate._commands == ["soundza/generate_sound", "soundza/generate_music"], "the command palette has Generate a sound and Generate music (%s)" % [generate._commands])
 	var panel: Control = screen.panel()
 	var make: Control = panel.make_panel()
@@ -152,7 +152,7 @@ func _run() -> void:
 	_check_records()
 	var last := await _mock_last(screen)
 	var headers: Dictionary = last.get("take_headers", {})
-	_check(not headers.is_empty() and not headers.has("authorization") and not headers.has("x-soundza-client"), "take links got none of our headers (C4)")
+	_check(not headers.is_empty() and not headers.has("authorization") and not headers.has("x-soundza-client"), "take links got none of our headers")
 	_quit()
 
 

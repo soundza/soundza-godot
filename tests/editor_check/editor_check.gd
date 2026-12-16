@@ -143,7 +143,7 @@ func _check_teardown(base_url: String) -> void:
 ## Search and preview inside the editor, with the editor's theme.
 func _check_search(screen: Control) -> void:
 	var view: Control = screen.search_view()
-	# With the dock on (G10b), the tab puts back the search it had last time.
+	# With the dock on, the tab puts back the search it had last time.
 	_check(view.state == "welcome" or not view.query_text().is_empty(), "the search starts on the welcome state, or on the search it had last time (%s)" % view.state)
 	await screen.search("coin")
 	_check(view.state == "results" and view.rows().size() > 0, "a search shows results")
@@ -157,7 +157,7 @@ func _check_search(screen: Control) -> void:
 	_check(row.state() == "stopped", "and stops")
 
 
-## Sign-in inside the editor (G5): a guest limit opens the panel, sign-in
+## Sign-in inside the editor: a guest limit opens the panel, sign-in
 ## finishes against the mock, the account line follows, and Sign out works.
 func _check_sign_in(screen: Control) -> void:
 	var sign_in: Node = _find_sign_in()

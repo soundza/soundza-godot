@@ -1,8 +1,8 @@
 @tool
 extends RefCounted
-## The row_actions hook (format C5): lets other parts of the plugin add buttons
-## to each search result row without editing the results code. Import (G3)
-## adds Add and Use on, Generate (G6) adds its own.
+## The row_actions hook: lets other parts of the plugin add buttons
+## to each search result row without editing the results code. Import
+## adds Add and Use on, Generate adds its own.
 ##
 ## Register from plugin.gd, after the Sounds tab exists:
 ##

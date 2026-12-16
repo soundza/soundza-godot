@@ -6,9 +6,9 @@ extends PanelContainer
 ## Reads only the generic fields every result has, so a new type or field on
 ## the server needs no change here.
 ##
-## Three shapes (set_shape, docs/godot-plugin-ux.md "One panel, three shapes"):
+## Three shapes (set_shape):
 ##   full     the Sounds tab: two lines, one main button and a ⋯ menu with
-##            the rest (docs/godot-plugin-ux.md: one primary action)
+##            the rest (one primary action)
 ##   column   a narrow dock: title and length on one line; the selected row
 ##            adds its meta line and one main button with a ⋯ menu beside it
 ##   strip    a wide, short panel: everything on one line, the main button

@@ -3,7 +3,7 @@ extends RefCounted
 ## Turns generation answers into result rows, and API errors into plain words.
 ##
 ## A take becomes a "sound" shaped like a search result, so it shows in a
-## ResultRow (G2) with the AI badge and imports through G3's importer exactly
+## ResultRow with the AI badge and imports through the importer exactly
 ## like a catalog sound. What a catalog sound gets from its lookup, a take
 ## carries itself, under "generated":
 ##
@@ -16,8 +16,8 @@ extends RefCounted
 ##   }
 ##
 ## The importer skips the lookup for these and downloads from "files". The
-## links are on soundza.com, not the API, so they're fetched with no headers
-## (format C4). Every take has ai_content "ai", so the license file and
+## links are on soundza.com, not the API, so they're fetched with no headers.
+## Every take has ai_content "ai", so the license file and
 ## .soundza.json mark it AI-generated.
 
 const LICENSE_URL := "https://soundza.com/license"
@@ -73,7 +73,7 @@ static func takes_of(job: Dictionary, title: String, kind := "sound") -> Array[D
 
 
 ## A finished music job (GET /v1/music/{id}) as a result row: a Stable loop
-## (`loop`, seamless) or a full track (`track`). Format C2: `ogg_url` next to
+## (`loop`, seamless) or a full track (`track`). `ogg_url` next to
 ## `url`, so the importer can take the OGG. {} when it has neither.
 static func music_sound(job: Dictionary, title: String) -> Dictionary:
 	var looped: Variant = job.get("loop")
@@ -84,7 +84,7 @@ static func music_sound(job: Dictionary, title: String) -> Dictionary:
 	var sound := _base(id, title, "music", track.get("duration_s"), String(job.get("prompt", "")))
 	if track.get("preview_url") is String:
 		sound["preview_files"] = [{"type": "audio/mpeg", "link": track.preview_url}]
-	# A loop is seamless (C2); a full track has an ending, so it doesn't loop.
+	# A loop is seamless; a full track has an ending, so it doesn't loop.
 	sound["loop"] = {"seamless": looped is Dictionary}
 	if track.get("bpm") is int or track.get("bpm") is float:
 		sound["bpm"] = track.bpm
@@ -100,7 +100,7 @@ static func music_sound(job: Dictionary, title: String) -> Dictionary:
 	return sound
 
 
-## The sound a set of variations is added as (G3's "Add as a set"): the
+## The sound a set of variations is added as (the importer's "Add as a set"): the
 ## original first, then each take. The original downloads as it always does
 ## (a catalog sound through the API, a generated take from its own link).
 static func variation_set(source: Dictionary, takes: Array[Dictionary]) -> Dictionary:

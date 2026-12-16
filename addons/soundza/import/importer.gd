@@ -1,21 +1,21 @@
 @tool
 extends Node
 ## Add, Add as a set and Use on: the buttons import puts on every search
-## result, through the Sounds tab's row_actions hook (format C5).
+## result, through the Sounds tab's row_actions hook.
 ##
 ## - Add: looks the sound up (`GET /v1/sounds/{id}?for=godot`), downloads it
 ##   into the audio folder (sfx, ui, music or ambience), sets its loop import
-##   options (format C2), imports it, and adds it to the license file and
+##   options, imports it, and adds it to the license file and
 ##   `.soundza.json`.
 ## - Add as a set: the sound and its variations as numbered takes, plus an
-##   AudioStreamRandomizer `.tres` over them. Variations need a key (format C1),
+##   AudioStreamRandomizer `.tres` over them. Variations need a key,
 ##   so it shows only when signed in.
 ## - Use on <node>: Add, then puts it on the selected audio player as one undo
 ##   step (stream, volume_db from mix.gain_db, and the bus if it exists).
 ##   "Replace" (the node in its tooltip) when the player already has a sound; "Use on 3
 ##   nodes" with several players selected (one import, one undo step). After
-##   the Inspector button or a right-click on an AudioStream property (G4,
-##   set_property_target()), it targets that property instead.
+##   the Inspector button or a right-click on an AudioStream property
+##   (set_property_target()), it targets that property instead.
 ##
 ## None of them moves the person around: no FileSystem jump, no screen
 ## switch. Each confirms with a toast on Godot 4.4+, or a line in the view it
@@ -24,14 +24,14 @@ extends Node
 ## import in a project says which, once.
 ##
 ## Every request goes through api/client.gd, which sends nothing to the signed
-## storage link a download redirects to (format C4).
+## storage link a download redirects to.
 ##
 ## When the plugin is turned off, the client cancels what's in flight and
 ## each action ends quietly with error_code "cancelled", releasing its
 ## per-sound lock and reserved file names on the way out.
 ##
-## A guest over a limit (429 guest_limit, format C1): the client's guest_limit
-## signal opens sign-in (G5), and the row button registers itself with
+## A guest over a limit (429 guest_limit): the client's guest_limit
+## signal opens sign-in, and the row button registers itself with
 ## `sign_in.retry_after_sign_in()`, so the same Add, set or Use on runs again
 ## once the person has signed in. Its id is "import:<action>:<sound id>", so
 ## pressing the button twice while blocked still runs it once.
@@ -72,7 +72,7 @@ var _client: Client
 var _settings: Settings
 ## The Sounds tab (ui/main_screen.gd): its row_actions.
 var _main_screen: Control
-## Sign-in (G5), for carrying on after a guest limit. Null in the unit tests.
+## Sign-in, for carrying on after a guest limit. Null in the unit tests.
 var _sign_in: SignIn
 ## "<action>:<sound id>" -> "busy" or "done", for the row buttons.
 var _states := {}
@@ -81,7 +81,7 @@ var _states := {}
 var _taken := {}
 ## Sound ids an action is importing right now (see _lock()).
 var _busy_sounds := {}
-## The property the Inspector button or a right-click asked to fill (G4):
+## The property the Inspector button or a right-click asked to fill:
 ## {"node": WeakRef, "property": String}, or {}. It holds while that node
 ## is the one selected.
 var _property_target := {}
@@ -273,7 +273,7 @@ func _import_set_locked(detail: Dictionary) -> Dictionary:
 		return {"ok": true, "file": String(existing.file), "takes": take_files, "sound": detail, "error": "", "response": null, "reused": true}
 	var folder := root.path_join(Paths.folder_for(detail))
 	DirAccess.make_dir_recursive_absolute(folder)
-	# Variations are WAV (format C1); the sound itself comes as listed.
+	# Variations are WAV; the sound itself comes as listed.
 	var exts := PackedStringArray()
 	for i in takes.size():
 		exts.append(Paths.extension_for(detail, "") if i == 0 else "wav")
@@ -410,7 +410,7 @@ func targets() -> Array:
 	return out
 
 
-## Hook for G4 (editor/editor_hooks.gd): Use on targets `property` on `node`
+## Hook for the editor hooks (editor/editor_hooks.gd): Use on targets `property` on `node`
 ## while `node` is the one selected (the Inspector button on an exported
 ## `hit_sound`, or the property's right-click).
 func set_property_target(node: Node, property: String) -> void:
@@ -716,7 +716,7 @@ func _fallback_view() -> Control:
 
 
 ## Runs an action from its row button. A failure shows in `view`
-## (report_failure()); one that needs an account opens sign-in (G5), which
+## (report_failure()); one that needs an account opens sign-in, which
 ## runs this again once signed in. `what` is [the pop-up's "<what> as soon as you're in" ("Jump Soft goes
 ## on JumpSound"), and the line that confirms it once done ("Jump Soft is on
 ## JumpSound.")], or []. Returns whether it worked, so sign-in confirms only
@@ -747,7 +747,7 @@ func _run_from(action: String, sound: Dictionary, work: Callable, what: Array = 
 ## from; never only in Output), on every Godot version. When it needs an
 ## account (NEEDS_ACCOUNT: a guest over a limit, or guest files refused while
 ## guest mode is off), the sign-up pop-up opens with `retry` waiting to run
-## once signed in (plan §3.3), and the line has Sign in, which waits for it
+## once signed in, and the line has Sign in, which waits for it
 ## again if the pop-up was closed. Not after the one retry (`retried`), and
 ## not when signed in already: that would run it again at once.
 ## `what` is _run_from()'s; `id` de-duplicates the wait.
@@ -823,7 +823,7 @@ func _on_selection_changed() -> void:
 
 ## `GET /v1/sounds/{id}?for=godot`: mix, loop, license entry and variation ids.
 ## Returns {"ok", "sound": the result merged with the lookup, "response"}.
-## A generated take (G6) isn't a catalog sound: it carries what the lookup
+## A generated take isn't a catalog sound: it carries what the lookup
 ## would add, and its file links, under "generated" (see generate/takes.gd).
 func _lookup(sound: Dictionary) -> Dictionary:
 	var generated: Variant = sound.get("generated")
@@ -840,7 +840,7 @@ func _lookup(sound: Dictionary) -> Dictionary:
 		return {"ok": false, "response": response}
 	var merged := sound.merged(response.data, true)
 	if generated is Dictionary:
-		# A catalog original with G6's AI variations: keep the set's takes and links.
+		# A catalog original with AI variations: keep the set's takes and links.
 		merged["generated"] = generated
 		merged["variations"] = sound.get("variations")
 	return {"ok": true, "sound": merged, "response": response}
@@ -849,7 +849,7 @@ func _lookup(sound: Dictionary) -> Dictionary:
 ## Downloads `id`'s file (a sound or a variation) to `path`. Our headers go to
 ## the API only; the client fetches the signed link it redirects to with none.
 func _download(detail: Dictionary, id: String, path: String, format: String) -> Client.Response:
-	# A generated take (G6): its own link on soundza.com, fetched with no headers.
+	# A generated take: its own link on soundza.com, fetched with no headers.
 	var generated: Variant = detail.get("generated")
 	var files: Variant = generated.get("files") if generated is Dictionary else null
 	if files is Dictionary and files.get(id) is Dictionary:
@@ -941,8 +941,8 @@ func _unlock(sound_id: String) -> void:
 	_busy_sounds.erase(sound_id)
 
 
-## Records from before they lived at the project root (G3 and G7 kept them
-## in the audio folder): merged into Records.home() once, then removed.
+## Records from before they lived at the project root (older versions kept
+## them in the audio folder): merged into Records.home() once, then removed.
 func merge_legacy_records() -> void:
 	var roots := PackedStringArray(["res://audio"])
 	var setting := String(_settings.project_setting("soundza/audio_folder")).strip_edges()

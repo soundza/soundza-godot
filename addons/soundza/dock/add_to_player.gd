@@ -1,8 +1,7 @@
 @tool
 extends RefCounted
 ## "Add to <node>": with a node selected that isn't an audio player, puts a new
-## player under it with the sound on it, as one undo step (decided 11 Dec, see
-## docs/godot-plugin-ux.md, Working alongside the person).
+## player under it with the sound on it, as one undo step.
 ##
 ## The player matches the node: AudioStreamPlayer2D under a Node2D,
 ## AudioStreamPlayer3D under a Node3D, AudioStreamPlayer under anything else

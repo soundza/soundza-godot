@@ -1,5 +1,5 @@
 extends SceneTree
-## Updater tests (G8). Needs the mock API (tests/mock_api.py, which serves the
+## Updater tests. Needs the mock API (tests/mock_api.py, which serves the
 ## zips from tests/mock_updates.py); tests/updater/check.sh runs this with:
 ## godot --headless --path <copy> -s res://tests/updater/run.gd
 ##

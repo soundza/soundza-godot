@@ -1,5 +1,5 @@
 extends SceneTree
-## Credits and removals (G7) tests that need no editor: the credits text for a
+## Credits and removals tests that need no editor: the credits text for a
 ## 10-sound project, the daily removals check against the mock API, and the
 ## Credits view. tests/run.sh runs this after import_test.gd; the editor side
 ## (the Credits button, the window, Find a replacement) is tests/credits_check.
@@ -81,7 +81,7 @@ func _run() -> void:
 	quit(1 if _failed > 0 else 0)
 
 
-## Ten sounds, as import (G3) records them: a set with an AI take, an AI
+## Ten sounds, as import records them: a set with an AI take, an AI
 ## sound with `ai_content`, one from before it (only the `ai` flag), a some-AI
 ## sound, a sound recorded with its own `ai_content` "ai", creators, one sound imported twice, and one more whose file was
 ## deleted since.
@@ -107,7 +107,7 @@ func _write_project() -> void:
 	_write(AUDIO + "/.soundza.json", JSON.stringify({"version": 1, "sounds": sounds}, "\t"))
 
 
-## `record` with `ai_content` set, as import writes it since G7.
+## `record` with `ai_content` set, as import writes it now.
 func _ai(record: Dictionary, ai_content: String) -> Dictionary:
 	record["ai_content"] = ai_content
 	return record

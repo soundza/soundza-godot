@@ -22,7 +22,7 @@ static func is_player(node: Object) -> bool:
 ## What Use on sets on a player: {"stream", and "volume_db" and "bus" when
 ## they apply}. volume_db is the API's mix.gain_db (whole dB for Godot) when
 ## `use_mix` is on. bus is SFX, UI, Music or Ambience, only when `use_buses`
-## is on and the project has that bus (G9 adds them).
+## is on and the project has that bus (Project › Tools › Add soundza audio buses adds them).
 static func properties(sound: Dictionary, stream: AudioStream, use_mix: bool, use_buses: bool) -> Dictionary:
 	var out := {"stream": stream}
 	var mix: Variant = sound.get("mix")

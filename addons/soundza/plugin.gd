@@ -48,12 +48,12 @@ func _enter_tree() -> void:
 	add_child(refresher)
 	refresher.start()
 
-	add_child(preload("runtime/audio_buses.gd").new(self))  # G9: Project › Tools › Add soundza audio buses
-	add_child(preload("import/importer.gd").new(self, client, settings, _main_screen, sign_in))  # G3: Add, Add as a set, Use on
-	add_child(preload("generate/generate.gd").new(self, client, config, settings, _main_screen, sign_in))  # G6: the generator, Make variations
-	add_child(preload("editor/editor_hooks.gd").new(self, settings, _main_screen))  # G4: Inspector button, command palette, right-click
-	add_child(preload("ui/credits/credits_window.gd").new(self, client, settings, _main_screen))  # G7: Credits and removals
-	add_child(preload("dock/dock.gd").new(self, config, client, settings, _main_screen, sign_in))  # G10: side dock, Add to <node>
+	add_child(preload("runtime/audio_buses.gd").new(self))  # Project › Tools › Add soundza audio buses
+	add_child(preload("import/importer.gd").new(self, client, settings, _main_screen, sign_in))  # Add, Add as a set, Use on
+	add_child(preload("generate/generate.gd").new(self, client, config, settings, _main_screen, sign_in))  # The generator, Make variations
+	add_child(preload("editor/editor_hooks.gd").new(self, settings, _main_screen))  # Inspector button, command palette, right-click
+	add_child(preload("ui/credits/credits_window.gd").new(self, client, settings, _main_screen))  # Credits and removals
+	add_child(preload("dock/dock.gd").new(self, config, client, settings, _main_screen, sign_in))  # Side dock, Add to <node>
 
 
 func _exit_tree() -> void:
@@ -79,7 +79,7 @@ func _exit_tree() -> void:
 	settings = null
 
 
-## Sign-in (G5): the pop-up, opened by any guest_limit and by the Sounds
+## Sign-in: the pop-up, opened by any guest_limit and by the Sounds
 ## tab's Sign in buttons, and the account line at the foot of the tab.
 func _add_sign_in() -> void:
 	sign_in = SignIn.new(client, settings)

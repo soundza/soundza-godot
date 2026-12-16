@@ -1,6 +1,6 @@
 @tool
 extends RefCounted
-## One device sign-in (format C3), the way `gh auth login` works:
+## One device sign-in, the way `gh auth login` works:
 ##
 ## 1. POST /v1/auth/device with the client name, "game" and the project name.
 ##    The answer has a secret device_code, a short user_code, the /activate
@@ -15,7 +15,7 @@ extends RefCounted
 ##      invalid_grant          unknown or already used
 ## 3. On approval the poll answers {access_token, token_type, key_prefix,
 ##    name} once, and the key is stored.
-## The fields and errors are read from src/server/public-api/device-sign-in.ts.
+## The fields and errors match what the API's device sign-in sends.
 ##
 ## Losing the connection while polling isn't the end: it keeps trying until
 ## the code expires.
@@ -30,6 +30,7 @@ signal finished(result: String, message: String)
 const Client := preload("../../api/client.gd")
 const Settings := preload("../../settings.gd")
 const Words := preload("../words.gd")
+const Links := preload("../../links.gd")
 
 const RESULT_SIGNED_IN := "signed_in"
 const RESULT_EXPIRED := "expired"
@@ -37,8 +38,7 @@ const RESULT_DENIED := "denied"
 const RESULT_CANCELLED := "cancelled"
 const RESULT_FAILED := "failed"
 
-## /activate shows Godot wording only for names that start with exactly this
-## (src/lib/sign-in-wording.ts).
+## /activate shows Godot wording only for names that start with exactly this.
 const CLIENT_NAME_PREFIX := "Godot plugin on "
 ## The server keeps 100 characters of the name.
 const MAX_CLIENT_NAME := 100
@@ -105,7 +105,7 @@ func run(project_name: String, machine: String) -> void:
 	if not (device_code is String and code is String and url is String) or device_code.is_empty():
 		_finish(RESULT_FAILED, "Sign-in got a reply it couldn't read. Try again in a few minutes.")
 		return
-	if not is_safe_url(url):
+	if not Links.is_safe_url(url):
 		_finish(RESULT_FAILED, "The sign-in link looked wrong, so it wasn't opened. Try again in a few minutes.")
 		return
 	user_code = code
@@ -173,42 +173,6 @@ func run(project_name: String, machine: String) -> void:
 				else:
 					_finish(RESULT_FAILED, "Sign-in failed. Try again.")
 					return
-
-
-## Only https links go to the browser (plus http on this machine, for local
-## servers): OS.shell_open would also run a file:// path or a custom scheme.
-static func is_safe_url(url: String) -> bool:
-	var sep := url.find("://")
-	if sep <= 0:
-		return false
-	var scheme := url.left(sep).to_lower()
-	var rest := url.substr(sep + 3)
-	var end := rest.length()
-	for c in ["/", "?", "#"]:
-		var at := rest.find(c)
-		if at != -1 and at < end:
-			end = at
-	var authority := rest.left(end)
-	# No userinfo ("soundza.com@evil.com") and nothing odd in the host part.
-	for bad in ["@", "\\", " ", "\t"]:
-		if authority.contains(bad):
-			return false
-	var host := authority
-	if authority.begins_with("["):
-		var close := authority.find("]")
-		if close == -1:
-			return false
-		host = authority.left(close + 1)
-	elif authority.contains(":"):
-		host = authority.left(authority.find(":"))
-	var port := authority.substr(host.length())
-	if not port.is_empty() and not (port.begins_with(":") and port.substr(1).is_valid_int()):
-		return false
-	if host.is_empty():
-		return false
-	if scheme == "https":
-		return true
-	return scheme == "http" and host.to_lower() in ["localhost", "127.0.0.1", "[::1]"]
 
 
 ## Stops polling. `finished` fires with "cancelled" once the current wait or

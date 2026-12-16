@@ -1,6 +1,6 @@
 @tool
 extends Node
-## The Soundza side dock (plan §5 G10, docs/godot-plugin-ux.md).
+## The Soundza side dock.
 ##
 ## - The dock (dock_panel.gd) holds a second search view next to the scene.
 ##   By default it gets its own split below the Inspector
@@ -26,18 +26,18 @@ extends Node
 ## - While the dock is visible, the Inspector button and the command palette
 ##   search there instead of switching to the tab (editor/editor_hooks.gd
 ##   `dock`).
-## - G10b: Sounds · Music · Ambience · Make with AI tabs, three shapes from
+## - Sounds · Music · Ambience · Make with AI tabs, three shapes from
 ##   the panel's size, the ⋯ menu, the update or notice line (dock_panel.gd),
-##   and Make with AI in the dock on G6's generator (make_panel.gd). The tab
+##   and Make with AI in the dock on the generator (make_panel.gd). The tab
 ##   follows the selection: the scene root, or a node named for music, opens
 ##   Music; a node named for ambience (Ambience, Wind, Bg) opens Ambience. Each view's search, filters, scroll and selected row are
 ##   kept in the project's editor metadata, so they come back after a
 ##   restart. The preview volume (soundza/preview_volume) is in the ⋯ menu.
 ##
-## Hooks used in other PRs' files (C5): main_screen.row_actions,
-## main_screen.preview, main_screen.panel() (G2), importer.import_sound() (G3), editor_hooks.dock (G4, added here),
-## generate.generator (G6), credits.open() (G7), update_ui.result_shown (G8,
-## added in G10b), sign_in.sign_out() and retry_after_sign_in() (G5).
+## Hooks used in other files: main_screen.row_actions,
+## main_screen.preview, main_screen.panel(), importer.import_sound(), editor_hooks.dock,
+## generate.generator, credits.open(), update_ui.result_shown,
+## sign_in.sign_out() and retry_after_sign_in().
 
 const Config := preload("../config.gd")
 const Client := preload("../api/client.gd")
@@ -50,6 +50,7 @@ const NodeQuery := preload("../editor/node_query.gd")
 const Notify := preload("../editor/notify.gd")
 const AccountBar := preload("../ui/sign_in/account_bar.gd")
 const Records := preload("../import/records.gd")
+const Links := preload("../links.gd")
 ## How many nodes of the open scene to look at for example searches.
 const EXAMPLE_NODE_LIMIT := 400
 
@@ -194,7 +195,7 @@ func _on_scene_changed(_root: Node) -> void:
 
 
 ## The welcome state's example searches, from the open scene's node names
-## (G4's guesses: "JumpSound" -> "jump"), then the fixed ones.
+## (the editor hooks' guesses: "JumpSound" -> "jump"), then the fixed ones.
 func _update_examples() -> void:
 	var examples := scene_examples(EditorInterface.get_edited_scene_root())
 	for each: DockPanel in _panels():
@@ -350,7 +351,7 @@ func _wire(each: DockPanel) -> void:
 		generate.attach(each)
 
 
-## The account line at the foot of the dock (S3b), the same one as the tab's:
+## The account line at the foot of the dock, the same one as the tab's:
 ## as a guest, what a free account gets (the config's numbers, no countdown),
 ## following the dock's tab. Signed in it hides (Account and Sign out are in
 ## ⋯) unless there's a near-limit count to show.
@@ -395,7 +396,7 @@ func _reveal() -> void:
 		tabs.current_tab = _panel.get_index()
 
 
-## Tells the editor hooks (G4) where the dock is, or that it's gone.
+## Tells the editor hooks where the dock is, or that it's gone.
 func _hooks_dock(dock: Control) -> void:
 	var hooks := _plugin.get_node_or_null("SoundzaEditorHooks")
 	if hooks != null and "dock" in hooks:
@@ -420,7 +421,7 @@ func _on_sign_in_requested(fallback_url: String) -> void:
 	if is_instance_valid(_sign_in):
 		_sign_in.open()
 	else:
-		OS.shell_open(fallback_url if not fallback_url.is_empty() else SignIn.KEYS_PAGE)
+		Links.open(fallback_url if not fallback_url.is_empty() else SignIn.KEYS_PAGE)
 
 
 ## Search again, so a guest's results become the signed-in ones.
@@ -441,7 +442,7 @@ func _check_game_run() -> void:
 	_was_playing = playing
 
 
-# --- G10b: the ⋯ menu, remembered state, the selection ---------------------------
+# --- the ⋯ menu, remembered state, the selection ---------------------------
 
 func _on_menu_action(action: String) -> void:
 	match action:
@@ -559,14 +560,14 @@ static func tab_for_node(node: Node, root: Node) -> String:
 	return ""
 
 
-## The scene root, or a node whose name says music (kept for G10's callers).
+## The scene root, or a node whose name says music (kept for older callers).
 static func wants_music(node: Node, root: Node) -> bool:
 	return tab_for_node(node, root) == DockPanel.MUSIC
 
 
 # --- Add to <node> -------------------------------------------------------------
 
-## Imports `sound` (G3's importer) and puts it on a new player under
+## Imports `sound` (through the importer) and puts it on a new player under
 ## `parent`. Returns the importer's result, with "player" the new node.
 func add_to_player(sound: Dictionary, parent: Node, retried := false) -> Dictionary:
 	var id := String(sound.get("id", ""))

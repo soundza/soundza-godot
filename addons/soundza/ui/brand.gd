@@ -24,7 +24,7 @@ const LIGHT_THEME_COLOR := "#414042"
 const PURPLE := "#4F3AF0"
 const PURPLE_ON_DARK := "#8C7DFF"
 
-## Brand colour on (an option Sean is choosing between): the header mark in
+## Brand colour on (an option still being decided): the header mark in
 ## purple, and the one primary button per row or state filled purple
 ## instead of the editor's accent. Never backgrounds, borders, tabs or text.
 ## Off: the mark in the editor's icon colour, buttons in its accent.

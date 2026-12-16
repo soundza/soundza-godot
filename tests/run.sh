@@ -10,15 +10,15 @@
 #      scenario: the Soundza plugin is enabled and disabled twice, the Sounds
 #      tab state is checked, and any error in the output fails the run.
 #      "teardown" turns it off with requests still in flight instead.
-#   3. Import (G3): tests/import_test.gd, then a headless editor with
+#   3. Import: tests/import_test.gd, then a headless editor with
 #      tests/import_check enabled, which imports sounds into the project.
-#      Generate (G6): a headless editor with tests/generate_check enabled,
+#      Generate: a headless editor with tests/generate_check enabled,
 #      which generates against the mock and adds the takes.
-#   4. Editor hooks (G4): a headless editor with tests/editor_hooks_check
+#   4. Editor hooks: a headless editor with tests/editor_hooks_check
 #      enabled: the Inspector button, command palette and right-click items.
-#   5. Credits and removals (G7): tests/credits_test.gd, then a headless
+#   5. Credits and removals: tests/credits_test.gd, then a headless
 #      editor with tests/credits_check enabled.
-#   6. Dock (G10): a headless editor with tests/dock_check enabled: the side
+#   6. Dock: a headless editor with tests/dock_check enabled: the side
 #      dock, Add to <node>, and where the editor hooks search.
 #   7. tests/updater/check.sh: the updater tests.
 set -euo pipefail
@@ -208,7 +208,7 @@ for godot in "$@"; do
   # Back to editor_check, which the updater tests swap for their own.
   cp "$work/project.godot" "$project/project.godot"
 
-  # G8: the updater tests. They update the copy's plugin, so they go last.
+  # The updater tests. They update the copy's plugin, so they go last.
   "$root/tests/updater/check.sh" "$godot" "$project" "$work" "$noise" || failed=1
 done
 

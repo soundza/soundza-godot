@@ -1,6 +1,6 @@
 @tool
 extends Node
-## Starts generations and polls them, through api/client.gd (format C4).
+## Starts generations and polls them, through api/client.gd.
 ##
 ## - Sound: `POST /v1/generations` with wait false, then `GET /v1/generations/{id}`.
 ## - Music: `POST /v1/music` (the server holds it open up to 55 s), then
@@ -25,8 +25,8 @@ signal vary_off_changed
 const Client := preload("../api/client.gd")
 const Takes := preload("takes.gd")
 
-## How long the server keeps an unfinished job before reporting it failed
-## (STALE_MS in generations.ts), plus a little. Music runs one to three minutes.
+## How long the server keeps an unfinished job before reporting it failed,
+## plus a little. Music runs one to three minutes.
 const SOUND_TIMEOUT_SEC := 6 * 60
 const MUSIC_TIMEOUT_SEC := 12 * 60
 ## POST /music answers once the track is done or 55 s have gone by.
@@ -160,7 +160,7 @@ func _run(kind: String, post_path: String, body: Dictionary, poll_path: String, 
 				picked_up = true
 			else:
 				var failed := _failure(response, kind)
-				# Only a refused start can be retried after signing in (G5).
+				# Only a refused start can be retried after signing in.
 				failed["stage"] = "post"
 				return _done(token, failed)
 		elif job.get("id") is String:
@@ -280,7 +280,7 @@ func _failure(response: Client.Response, kind: String) -> Dictionary:
 
 
 ## The plugin's own code for a refused variation, from the server's code
-## and message (variations.ts): the route missing (the switch is off), the
+## and message: the route missing (the switch is off), the
 ## source too long, an ambience, a sound that isn't a source, or gone.
 static func vary_refusal(code: String, message: String) -> String:
 	match code:

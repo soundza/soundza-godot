@@ -1,11 +1,10 @@
 @tool
 extends RefCounted
-## Confirmations and small questions that never move the person around
-## (docs/godot-plugin-ux.md, "Working alongside the person"):
+## Confirmations and small questions that never move the person around:
 ## - Godot 4.4+: an editor toast, seen whatever panel is open, with our
 ##   buttons (Undo, Show in FileSystem) added to it.
 ## - Godot 4.3, which has no toasts: one line in the view that started it
-##   (a search view's show_line() hook, G2's file).
+##   (a search view's show_line() hook).
 ## - A question (the audio folder) is always a line in that view: a toast
 ##   goes away by itself.
 ## Nothing here selects a file, switches screens or takes focus.

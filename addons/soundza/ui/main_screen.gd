@@ -6,16 +6,16 @@ extends VBoxContainer
 ## dock's; dock.gd wires both panels the same way.
 ##
 ## What other parts of the plugin use, from plugin.gd:
-## - `row_actions`: add buttons to every result row (format C5, see
-##   ui/results/row_actions.gd), in this tab and in the dock. Import (G3),
-##   Generate (G6) and the dock (G10) register here.
+## - `row_actions`: add buttons to every result row (see
+##   ui/results/row_actions.gd), in this tab and in the dock. Import,
+##   Generate and the dock register here.
 ## - `preview`: the one preview player every panel shares.
 ## - `panel()`: the tab's panel.
 ## - `sign_in_requested`: the person pressed a Sign in button. Until something
 ##   connects to it, the button opens the sound's page or the sign-in page in
 ##   the browser instead.
-## - `search(text)`: search from elsewhere (the Inspector button, G4).
-## - `set_footer(control)`: put a control at the foot of the tab (G5's
+## - `search(text)`: search from elsewhere (the Inspector button).
+## - `set_footer(control)`: put a control at the foot of the tab (the
 ##   account line).
 ## - `context()`: where the person is, for the footer: "sounds", "make" or
 ##   "music".
@@ -30,8 +30,9 @@ const Preview := preload("preview.gd")
 const RowActions := preload("results/row_actions.gd")
 const SearchView := preload("results/search_view.gd")
 const DockPanel := preload("../dock/dock_panel.gd")
+const Links := preload("../links.gd")
 
-## Where a Sign in button goes until the sign-in panel (G5) handles it.
+## Where a Sign in button goes until the sign-in panel handles it.
 const KEYS_PAGE := "https://soundza.com/developers/keys"
 
 var row_actions := RowActions.new()
@@ -65,7 +66,7 @@ func _init(config: Config, client: Client, settings: Settings = null) -> void:
 	add_child(margin)
 	visibility_changed.connect(func() -> void:
 		# Only a preview started here (or by nothing in particular): one
-		# started in the side dock (G10) keeps playing when the tab is left.
+		# started in the side dock keeps playing when the tab is left.
 		if is_visible_in_tree():
 			return
 		var origin: Object = preview.started_by()
@@ -78,12 +79,12 @@ func panel() -> DockPanel:
 	return _panel
 
 
-## `source`: where in the editor the search started (G4), or "".
+## `source`: where in the editor the search started, or "".
 func search(text: String, source := "") -> void:
 	await _panel.search(text, source)
 
 
-## G4's hook: the cursor in the search field.
+## For the command palette: the cursor in the search field.
 func focus_search() -> void:
 	_panel.focus_search()
 
@@ -106,7 +107,7 @@ func clear_guest_state() -> void:
 		view.clear_guest_state()
 
 
-## The Sounds view's search (G4 searches here).
+## The Sounds view's search (the editor hooks search here).
 func search_view() -> SearchView:
 	return _panel.search_view()
 
@@ -127,7 +128,7 @@ func _on_sign_in_requested(fallback_url: String) -> void:
 	if not get_signal_connection_list("sign_in_requested").is_empty():
 		sign_in_requested.emit()
 	else:
-		OS.shell_open(fallback_url if not fallback_url.is_empty() else KEYS_PAGE)
+		Links.open(fallback_url if not fallback_url.is_empty() else KEYS_PAGE)
 
 
 ## A size in pixels at 100% editor scale, scaled to the editor's scale.

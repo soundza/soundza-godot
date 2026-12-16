@@ -9,6 +9,7 @@ extends VBoxContainer
 signal replacement_requested(query: String)
 
 const Credits := preload("credits.gd")
+const Links := preload("../../links.gd")
 
 ## Where the thank-you choice is kept: the editor's per-project metadata, so it
 ## never lands in the project files.
@@ -224,7 +225,7 @@ func _row(entry: Dictionary) -> Control:
 		page.text = "Sound page"
 		page.tooltip_text = String(entry.url)
 		page.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		page.pressed.connect(func() -> void: OS.shell_open(String(entry.url)))
+		page.pressed.connect(func() -> void: Links.open(String(entry.url)))
 		row.add_child(page)
 	return row
 

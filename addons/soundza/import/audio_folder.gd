@@ -1,6 +1,6 @@
 @tool
 extends RefCounted
-## Which folder imports go in (docs/godot-plugin-ux.md, Importing). Chosen
+## Which folder imports go in. Chosen
 ## from the project alone, so everyone on a team gets the same answer, with
 ## no question and nothing stored per person:
 ## 1. Project Settings › Soundza › Audio folder, when it's set (empty, the

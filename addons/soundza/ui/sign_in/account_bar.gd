@@ -1,7 +1,6 @@
 @tool
 extends HBoxContainer
-## The account line at the foot of the Sounds tab (plan §3.3; designs: the
-## "Account, updates, what fits" page). Nothing counts down.
+## The account line at the foot of the Sounds tab. Nothing counts down.
 ##
 ## - As a guest it's one link saying what a free account gets: "Sign in
 ##   free: 500 sounds a week". On Make with AI it's "… 250 AI sounds a

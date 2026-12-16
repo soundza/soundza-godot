@@ -1,13 +1,13 @@
 @tool
 extends Node
-## Generate (G6): sound effects, music and variations made with AI. plugin.gd
-## adds one of these after the importer (G3).
+## Generate: sound effects, music and variations made with AI. plugin.gd
+## adds one of these after the importer.
 ##
 ## - The making itself is Make with AI (dock/make_panel.gd), one component in
 ##   every panel: the dock and the Sounds tab are the same panel
 ##   (dock/dock_panel.gd). This node owns the one generator they share, so
 ##   only one job runs at a time, and hands it to each panel (attach()).
-## - Takes show as result rows with the AI badge. Add and Use on are G3's
+## - Takes show as result rows with the AI badge. Add and Use on are the importer's
 ##   row_actions buttons: the importer downloads a take from its own link
 ##   instead of looking it up (see generate/takes.gd).
 ## - Make variations is a row action on sound effects, shown only while the
@@ -15,15 +15,15 @@ extends Node
 ##   Make with AI's variations form in the panel the row is in (the dock
 ##   when it isn't in one and the dock is showing), never another panel.
 ## - A guest over a limit, a full track or variations signed out get the
-##   sign-in pop-up (G5); once signed in the same run starts again by itself.
-## - Command palette (G4's palette, in the editor only): "Soundza: Generate a
+##   sign-in pop-up; once signed in the same run starts again by itself.
+## - Command palette (in the editor only): "Soundza: Generate a
 ##   sound" and "Soundza: Generate music", while their feature is on. They
 ##   open Make with AI in the dock when it's showing, else in the Sounds tab.
 ##
-## Hooks used in other parts' files (format C5): main_screen.panel() (G2),
-## client.request_json's timeout (G1, POST /music waits up to 55 s) and key
-## override (G1, a job is polled with the key it started with), and the
-## importer's "generated" sounds (G3).
+## Hooks used in other parts' files: main_screen.panel(),
+## client.request_json's timeout (POST /music waits up to 55 s) and key
+## override (a job is polled with the key it started with), and the
+## importer's "generated" sounds.
 
 const Client := preload("../api/client.gd")
 const Config := preload("../config.gd")
@@ -33,7 +33,7 @@ const DockPanel := preload("../dock/dock_panel.gd")
 const MakePanel := preload("../dock/make_panel.gd")
 
 const ACTION_VARY := "make_variations"
-## The one run per panel that waits for sign-in (G5 queues each id once).
+## The one run per panel that waits for sign-in (sign-in queues each id once).
 const PENDING_ID := "generate:pending"
 ## The Sounds tab's name in the editor's top bar (plugin.gd _get_plugin_name).
 const MAIN_SCREEN := "Sounds"
@@ -49,7 +49,7 @@ var _plugin: Node
 var _config: Config
 var _settings: Settings
 var _main_screen: Control
-## G5's sign-in (ui/sign_in/sign_in.gd), or null.
+## The sign-in (ui/sign_in/sign_in.gd), or null.
 var _sign_in: Node
 var _commands: Array[String] = []
 ## Panel key -> the latest run asked for while signing in.
@@ -121,7 +121,7 @@ func open(prompt := "", music := false) -> void:
 
 
 ## Whether Make variations shows for `sound`: the feature is on, the person
-## is signed in (variations need a key, format C1), and it's a sound effect.
+## is signed in (variations need a key), and it's a sound effect.
 func can_vary(sound: Dictionary) -> bool:
 	if not _config.feature("vary") or not _settings.is_signed_in() or (generator != null and generator.vary_off):
 		return false
@@ -183,7 +183,7 @@ func _on_vary(sound: Dictionary, button: Button) -> void:
 
 ## A guest limit, a full track as a guest, or variations signed out: the
 ## sign-in pop-up, then the latest run asked for, once, after signing in
-## (G5's retry_after_sign_in), on the panel's Make with AI. Only one run per
+## (sign-in's retry_after_sign_in), on the panel's Make with AI. Only one run per
 ## panel waits: pressing again with a new prompt replaces it.
 func _on_needs_sign_in(retry: Callable, what: String, _id: String, message: String, panel_ref: WeakRef) -> void:
 	if _sign_in == null or not is_instance_valid(_sign_in):
