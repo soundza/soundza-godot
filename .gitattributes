@@ -1,0 +1,7 @@
+# The Godot Asset Library installs from this repo's zip. Only addons/ goes in it.
+/.gitattributes export-ignore
+/README.md export-ignore
+/LICENSE export-ignore
+/project.godot export-ignore
+/tests export-ignore
+/.gitignore export-ignore

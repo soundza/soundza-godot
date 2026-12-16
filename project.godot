@@ -1,0 +1,9 @@
+; Development project for the Soundza plugin. The plugin itself is
+; addons/soundza/; tests/run.sh runs the tests against a copy of this folder.
+
+config_version=5
+
+[application]
+
+config/name="Soundza plugin (dev)"
+config/features=PackedStringArray("4.3")

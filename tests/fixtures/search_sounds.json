@@ -1,0 +1,347 @@
+[
+  {
+    "id": "cmwx9eplk00em08jpj1lh18wc",
+    "url": "https://soundza.com/sound/coins-pickup",
+    "title": "Coins Pickup",
+    "description": "A metal coin jingled.",
+    "creator_description": null,
+    "type": "sound_effect",
+    "form": null,
+    "parts": null,
+    "vocals": null,
+    "style": null,
+    "good_for": [],
+    "duration": 1.02,
+    "bpm": null,
+    "key": null,
+    "chord": null,
+    "note": null,
+    "mood": [
+      "metallic",
+      "bright"
+    ],
+    "tags": [
+      "coin",
+      "game",
+      "notification",
+      "metallic",
+      "bright"
+    ],
+    "sync_ms": null,
+    "delivered": {
+      "lufs": -16.0,
+      "true_peak_db": -1.0
+    },
+    "loop_seamless": null,
+    "file_type": "audio/wav",
+    "file_extension": "wav",
+    "sample_rate": 48000,
+    "bit_depth": 24,
+    "channels": 2,
+    "size_bytes": 293760,
+    "category": null,
+    "pack": {
+      "id": "cmwx9epkd00e108jp5icw7v6m",
+      "name": "Household Foley Sounds",
+      "slug": "household-foley-sounds",
+      "sound_count": 74,
+      "url": "https://soundza.com/packs/household-foley-sounds"
+    },
+    "variations": {
+      "recorded": 3,
+      "ai": 0
+    },
+    "creator": null,
+    "preview_files": [
+      {
+        "type": "audio/mpeg",
+        "bitrate": 128,
+        "link": "{media}/l/coins-pickup.mp3"
+      }
+    ],
+    "download_url": "https://api.soundza.com/v1/sounds/cmwx9eplk00em08jpj1lh18wc/file",
+    "license": {
+      "name": "Soundza Standard License",
+      "url": "https://soundza.com/license"
+    },
+    "attribution": "\"Coins Pickup\" on Soundza (https://soundza.com/sound/coins-pickup)"
+  },
+  {
+    "id": "cmukc8kdxfng4cdvohnilvz9l",
+    "url": "https://soundza.com/sound/bright-coin-pickup",
+    "title": "Bright Coin Pickup",
+    "description": "An arcade coin pickup, a metallic chime that rings out after the initial hit.",
+    "creator_description": null,
+    "type": "sound_effect",
+    "form": null,
+    "parts": null,
+    "vocals": null,
+    "style": null,
+    "good_for": [],
+    "duration": 0.14,
+    "bpm": null,
+    "key": null,
+    "chord": null,
+    "note": null,
+    "mood": [
+      "retro"
+    ],
+    "tags": [
+      "coin",
+      "game",
+      "arcade",
+      "8-bit",
+      "retro"
+    ],
+    "sync_ms": null,
+    "delivered": {
+      "lufs": -16.0,
+      "true_peak_db": -1.0
+    },
+    "loop_seamless": null,
+    "file_type": "audio/wav",
+    "file_extension": "wav",
+    "sample_rate": 48000,
+    "bit_depth": 24,
+    "channels": 2,
+    "size_bytes": 40320,
+    "category": null,
+    "pack": null,
+    "creator": null,
+    "preview_files": [
+      {
+        "type": "audio/mpeg",
+        "bitrate": 128,
+        "link": "{media}/l/bright-coin-pickup.mp3"
+      }
+    ],
+    "download_url": "https://api.soundza.com/v1/sounds/cmukc8kdxfng4cdvohnilvz9l/file",
+    "license": {
+      "name": "Soundza Standard License",
+      "url": "https://soundza.com/license"
+    },
+    "attribution": "\"Bright Coin Pickup\" on Soundza (https://soundza.com/sound/bright-coin-pickup)"
+  },
+  {
+    "id": "cmv1bu89o001106l251tgztu9",
+    "url": "https://soundza.com/sound/boss-battle-5-v1",
+    "title": "Boss Battle 5 V1",
+    "description": "A driving orchestral battle loop.",
+    "creator_description": null,
+    "type": "music",
+    "form": "loop",
+    "parts": "full_mix",
+    "vocals": null,
+    "style": null,
+    "good_for": [],
+    "duration": 50.86,
+    "bpm": 140,
+    "key": "D minor",
+    "chord": null,
+    "note": null,
+    "mood": [],
+    "tags": [
+      "boss",
+      "battle",
+      "orchestral"
+    ],
+    "sync_ms": null,
+    "delivered": {
+      "lufs": -16.0,
+      "true_peak_db": -1.0
+    },
+    "loop_seamless": true,
+    "file_type": "audio/wav",
+    "file_extension": "wav",
+    "sample_rate": 48000,
+    "bit_depth": 24,
+    "channels": 2,
+    "size_bytes": 14647680,
+    "category": null,
+    "pack": {
+      "id": "cmv1bplk4000906l2kwdybbxn",
+      "name": "Battle & Boss Music",
+      "slug": "battle-and-boss-music",
+      "sound_count": 26,
+      "url": "https://soundza.com/packs/battle-and-boss-music"
+    },
+    "creator": null,
+    "preview_files": [
+      {
+        "type": "audio/mpeg",
+        "bitrate": 128,
+        "link": "{media}/l/boss-battle-5-v1.mp3"
+      }
+    ],
+    "download_url": "https://api.soundza.com/v1/sounds/cmv1bu89o001106l251tgztu9/file",
+    "license": {
+      "name": "Soundza Standard License",
+      "url": "https://soundza.com/license"
+    },
+    "attribution": "\"Boss Battle 5 V1\" on Soundza (https://soundza.com/sound/boss-battle-5-v1)"
+  },
+  {
+    "id": "cmw7s360ii4nd3k00icvkfc8y",
+    "url": "https://soundza.com/sound/forest-birdsong-ambience",
+    "title": "Forest Birdsong Ambience",
+    "description": "Birds in a quiet forest at dawn.",
+    "creator_description": null,
+    "type": "ambience",
+    "form": null,
+    "parts": null,
+    "vocals": null,
+    "style": null,
+    "good_for": [],
+    "duration": 30,
+    "bpm": null,
+    "key": null,
+    "chord": null,
+    "note": null,
+    "mood": [],
+    "tags": [
+      "forest",
+      "birds",
+      "nature"
+    ],
+    "sync_ms": null,
+    "delivered": {
+      "lufs": -16.0,
+      "true_peak_db": -1.0
+    },
+    "loop_seamless": true,
+    "file_type": "audio/wav",
+    "file_extension": "wav",
+    "sample_rate": 48000,
+    "bit_depth": 24,
+    "channels": 2,
+    "size_bytes": 8640000,
+    "category": null,
+    "pack": null,
+    "creator": {
+      "name": "Field Notes",
+      "url": "https://soundza.com/creator/field-notes"
+    },
+    "preview_files": [
+      {
+        "type": "audio/mpeg",
+        "bitrate": 128,
+        "link": "{media}/l/forest-birdsong-ambience.mp3"
+      }
+    ],
+    "download_url": "https://api.soundza.com/v1/sounds/cmw7s360ii4nd3k00icvkfc8y/file",
+    "license": {
+      "name": "Soundza Standard License",
+      "url": "https://soundza.com/license"
+    },
+    "attribution": "\"Forest Birdsong Ambience\" by Field Notes on Soundza (https://soundza.com/sound/forest-birdsong-ambience)"
+  },
+  {
+    "id": "cmai0gen00000000000000001",
+    "url": "https://soundza.com/sound/laser-zap-ai",
+    "title": "Laser Zap",
+    "description": "A short sci-fi laser shot.",
+    "creator_description": null,
+    "type": "sound_effect",
+    "form": null,
+    "parts": null,
+    "vocals": null,
+    "style": null,
+    "good_for": [],
+    "duration": 0.6,
+    "bpm": null,
+    "key": null,
+    "chord": null,
+    "note": null,
+    "mood": [],
+    "tags": [
+      "laser",
+      "sci-fi",
+      "zap"
+    ],
+    "sync_ms": null,
+    "delivered": {
+      "lufs": -16.0,
+      "true_peak_db": -1.0
+    },
+    "loop_seamless": null,
+    "file_type": "audio/wav",
+    "file_extension": "wav",
+    "sample_rate": 48000,
+    "bit_depth": 24,
+    "channels": 2,
+    "size_bytes": 172800,
+    "category": null,
+    "pack": null,
+    "ai_content": "ai",
+    "creator": null,
+    "preview_files": [
+      {
+        "type": "audio/mpeg",
+        "bitrate": 128,
+        "link": "{media}/l/laser-zap-ai.mp3"
+      }
+    ],
+    "download_url": "https://api.soundza.com/v1/sounds/cmai0gen00000000000000001/file",
+    "license": {
+      "name": "Soundza Standard License",
+      "url": "https://soundza.com/license"
+    },
+    "attribution": "\"Laser Zap\" on Soundza (https://soundza.com/sound/laser-zap-ai)"
+  },
+  {
+    "id": "cmai0gen00000000000000002",
+    "url": "https://soundza.com/sound/magic-chime-some-ai",
+    "title": "Magic Chime",
+    "description": "A sparkly chime for a spell or a power-up.",
+    "creator_description": null,
+    "type": "sound_effect",
+    "form": null,
+    "parts": null,
+    "vocals": null,
+    "style": null,
+    "good_for": [],
+    "duration": 2.4,
+    "bpm": null,
+    "key": null,
+    "chord": null,
+    "note": null,
+    "mood": [],
+    "tags": [
+      "magic",
+      "chime",
+      "power-up"
+    ],
+    "sync_ms": null,
+    "delivered": {
+      "lufs": -16.0,
+      "true_peak_db": -1.0
+    },
+    "loop_seamless": null,
+    "file_type": "audio/wav",
+    "file_extension": "wav",
+    "sample_rate": 48000,
+    "bit_depth": 24,
+    "channels": 2,
+    "size_bytes": 691200,
+    "category": null,
+    "pack": null,
+    "ai_content": "some_ai",
+    "creator": {
+      "name": "Pixel Choir",
+      "url": null
+    },
+    "preview_files": [
+      {
+        "type": "audio/mpeg",
+        "bitrate": 128,
+        "link": "{media}/l/magic-chime-some-ai.mp3"
+      }
+    ],
+    "download_url": "https://api.soundza.com/v1/sounds/cmai0gen00000000000000002/file",
+    "license": {
+      "name": "Soundza Standard License",
+      "url": "https://soundza.com/license"
+    },
+    "attribution": "\"Magic Chime\" by Pixel Choir on Soundza (https://soundza.com/sound/magic-chime-some-ai)"
+  }
+]

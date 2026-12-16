@@ -1,0 +1,124 @@
+{
+  "latest": "1.0.0",
+  "min_supported": "1.0.0",
+  "update": null,
+  "notice": null,
+  "features": {
+    "generate_sound": true,
+    "generate_music": true,
+    "vary": false,
+    "guest": false
+  },
+  "guest_limits": {
+    "imports_per_install": 3,
+    "makes_per_install": 1,
+    "imports_per_address_per_day": 20,
+    "makes_per_address_per_day": 5,
+    "previews_per_day": 150,
+    "music_per_address_per_day": 1
+  },
+  "account": {
+    "sounds_week": 500,
+    "ai_sounds_week": 250,
+    "music_loops_week": 15
+  },
+  "filters": [
+    {
+      "key": "type",
+      "label": "Type",
+      "options": [
+        {
+          "value": "music",
+          "label": "Music"
+        },
+        {
+          "value": "sound_effect",
+          "label": "Sound effects"
+        },
+        {
+          "value": "ambience",
+          "label": "Ambience"
+        }
+      ]
+    },
+    {
+      "key": "mood",
+      "label": "Mood",
+      "options": [
+        {
+          "value": "airy",
+          "label": "Airy"
+        },
+        {
+          "value": "heavy",
+          "label": "Heavy"
+        },
+        {
+          "value": "metallic",
+          "label": "Metallic"
+        },
+        {
+          "value": "bright",
+          "label": "Bright"
+        },
+        {
+          "value": "dark",
+          "label": "Dark"
+        },
+        {
+          "value": "punchy",
+          "label": "Punchy"
+        },
+        {
+          "value": "soft",
+          "label": "Soft"
+        },
+        {
+          "value": "warm",
+          "label": "Warm"
+        },
+        {
+          "value": "glitchy",
+          "label": "Glitchy"
+        },
+        {
+          "value": "organic",
+          "label": "Organic"
+        },
+        {
+          "value": "cinematic",
+          "label": "Cinematic"
+        },
+        {
+          "value": "cartoony",
+          "label": "Cartoony"
+        },
+        {
+          "value": "retro",
+          "label": "Retro"
+        }
+      ]
+    }
+  ],
+  "generate": {
+    "sound": {
+      "durations": [
+        1,
+        3,
+        5,
+        10
+      ],
+      "max_takes": 3
+    },
+    "music_models": [
+      {
+        "id": "stable",
+        "label": "Loop"
+      },
+      {
+        "id": "lyria",
+        "label": "Full track"
+      }
+    ]
+  }
+}
