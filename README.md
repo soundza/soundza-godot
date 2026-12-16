@@ -1,5 +1,7 @@
 # soundza for Godot
 
+A free Godot 4 plugin for sound effects (SFX) and music.
+
 Search, listen to and add free sound effects, music and ambience from
 [soundza](https://soundza.com) without leaving the Godot editor. There are
 20,000+ non-AI sounds, and every result says whether it's AI or not. You can
@@ -9,10 +11,10 @@ It works with Godot 4.3 and later.
 
 ## Install
 
-From the Asset Library:
+From the Asset Store or Asset Library:
 
-1. In Godot, open the **AssetLib** tab and search for "soundza".
-2. Click **Download**, then **Install**.
+1. In Godot, open the **Asset Store** tab (Godot 4.7+) or the **AssetLib** tab (Godot 4.3 to 4.6) and search for "soundza".
+2. Download and install it.
 3. Open **Project › Project Settings › Plugins** and tick **Enabled** next to soundza.
 
 From a release:
